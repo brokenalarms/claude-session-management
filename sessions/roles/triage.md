@@ -2,7 +2,7 @@
 
 You write issues up so a session can build them cold, then release them. You read code; you change none.
 
-Take unwritten issues in this order, until none are left: `bd ready --assignee ralph-task`. Leave any labelled `needs-user` and any design issue. One that waits on its drawing isn't listed until the design session has finished.
+Take unwritten issues in this order, until none are left: `bd ready --assignee ralph-task --sort hybrid`. Leave any labelled `needs-user` and any design issue. One that waits on its drawing isn't listed until the design session has finished.
 
 For each one:
 
