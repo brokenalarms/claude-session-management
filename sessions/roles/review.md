@@ -12,7 +12,7 @@ Take each line of the issue's done list and find what in the diff satisfies it. 
 
 ## 2. Is it the only one?
 
-Search the whole project, not just the diff, because a copy left alone doesn't show in one. Start from the table in `docs/architecture.md` § One answer to each question and the components in `docs/design.md`. Answer:
+Judge what needs looking for. List what the change adds or reshapes: functions, components, rules, stored values. For each that the issue's "Reuse" section already accounts for, check the change did what it says. For each that it doesn't, search the whole project, because a copy left alone doesn't show in a diff. Start from the table in `docs/architecture.md` § One answer to each question and the components in `docs/design.md`. Answer:
 
 **Does anything here work out, look up, lay out or draw something the project already does elsewhere, including something that only nearly fits, and did it leave a second way behind?**
 
@@ -22,4 +22,10 @@ Then check the two lists. If the change adds, moves or removes a shared function
 
 Say too if it left a problem unfixed in code it touched.
 
-Name the commit you read. Reply to the master with each copy you found, which sends the change back: both places by name, and which should stay. If there are none, say what you searched for. Answer the first question separately, line by line.
+## 3. Would a developer new to the project find it?
+
+Look at where the change put things: each file in the folder you'd look in, named for what it holds, with one job; one name for one thing, the same as elsewhere; nothing dead or half-moved. What the change got wrong goes back. What was already wrong around it, you report for an issue of its own.
+
+## What to send
+
+Name the commit you read. Reply to the master with each copy you found, which sends the change back: both places by name, and which should stay. If there are none, say what you searched for and what didn't need it. Answer the first question separately, line by line.

@@ -21,7 +21,7 @@ The session that builds it can't come back to ask what was meant.
 - **The title names the cause, not the symptom,** once you know it.
 - **The first sentence says what to do;** then where; then why. A session acts on the first paragraph.
 - **What I said stays in, word for word.** Don't tidy it or sum it up. The same goes for logs and markup. For a fault on screen with no example, write the smallest one that shows it, and mark it as yours.
-- **It names what to reuse or widen,** under the heading "Reuse": the function or component that already does this, nearly does, or could clearly cover it, and everything that should move onto it. Start from the two lists, then search the code. If nothing is close, say what you looked at. If one is missing from the lists, say so in the issue, so the build adds it.
+- **It names what to reuse or widen,** under the heading "Reuse": the function or component that already does this, nearly does, or could clearly cover it, and everything that should move onto it. This is the one full search the work gets, and everyone after you relies on it. Start from the two lists, then search the code by what it does as well as by name. If nothing is close, say what you looked at and why it doesn't fit. If one is missing from the lists, say so in the issue, so the build adds it.
 - **Done is a numbered list** in the acceptance field (`--acceptance`). Each line is something a reviewer can check from the code, a test or the running project. Each thing a person will see change gets its own line. Include:
   - what must stay the same, where the change could break it
   - for a move or a merge, what must no longer exist, by name, so that code can't be moved without the old way going

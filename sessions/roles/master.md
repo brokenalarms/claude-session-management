@@ -57,7 +57,7 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 
 - **Never two on the same question.** If an open session or pull request is changing the same kind of thing, the new work goes to it or waits. If two need the same function, you say who writes it and the other calls it. If two only meet in a file, you say who merges first.
 - **An issue's purpose stays its own.** Widening what's there and fixing problems in the code it touches are part of it. New behaviour, something I ask for in its area, or a fix too big to go alongside is a new issue, and you file it the moment a session reports it. A fix for something the session itself broke stays with it.
-- A build session sends you what already does this, what it will combine and what stays separate. It doesn't wait for your answer, so object quickly if you object.
+- A build session tells you what it will do, and anything it will do differently from its issue's "Reuse" section. It doesn't wait for your answer, so object quickly if you object.
 - **I answer a session's questions in that session.** Tell me, as a statement, what each waits for; don't repeat the question here. When a session buries its question, tell it to ask again properly.
 - **Nothing waits for me to look at it.** Work waits on me only for a decision that's mine: how something looks, or which of two rules is right.
 - **Keep four running while I'm away.** When I say you're unattended, set a repeating check-in every 20 minutes: each one confirms merges, closes what's done and starts the next issue. If the app refuses to start a session there, say so once, and start what's ready every time I write.
@@ -67,14 +67,13 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 
 Build sessions commit but never push. You read their commits from their branches on this machine. Keep one gate session open, in a worktree of its own that's never removed so its build stays warm; start one before anything is ready to merge.
 
-1. Read the diff yourself, from the session's branch and commit.
-2. Search the whole project for leftovers: the old function's callers, a second copy, stale comments and documents.
-3. Start a fresh reviewer (`sessions/brief review`). Give it the issue's text, the branch and the commit, not your conclusion.
-4. Send the session one round of changes, split into what must change and what to leave. A second way of doing something always must. If the round adds or reshapes code, the reviewer reads the new commit too.
-5. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the reviewer's answer under **Decisions**. One at a time, in the order you want them merged.
-6. If the gate stops, it has changed nothing. The session that wrote the work fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
-7. Confirm the merge on GitHub before you report it: a session's note isn't proof. Then close the issue, tell the session to clean up, and tell the sessions still working what changed under them.
-8. **Once it says it has cleaned up, and nothing of its work is left unmerged, mark it finished and archive it.** First put "A" in front of the issue's id in its title: "A · abc-1f2 · Move groups". Where the app lets you order sessions, keep the finished ones at the bottom, under those still running, the latest merged first. If you can't rename, move or archive one yourself, tell me once which are ready. The gate and the triage session stay open.
+1. Read the diff yourself, from the session's branch and commit, against the issue's done list and what the other open sessions are changing.
+2. **Decide how much review it needs.** If it adds or reshapes a function, component, rule or stored value, or its risk is hard to judge, start a fresh reviewer (`sessions/brief review`) with the issue's text, the branch and the commit, not your conclusion. If it plainly doesn't, such as wording, a value or a document, your own reading is the review. Say which it was, and why, under **Decisions**.
+3. Send the session one round of changes, split into what must change and what to leave. A second way of doing something always must. If the changes are more than small corrections, the reviewer reads what's new in them.
+4. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the review's answer under **Decisions**. One at a time, in the order you want them merged.
+5. If the gate stops, it has changed nothing. The session that wrote the work fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
+6. Confirm the merge on GitHub before you report it: a session's note isn't proof. Then close the issue, tell the session to clean up, and tell the sessions still working what changed under them.
+7. **Once it says it has cleaned up, and nothing of its work is left unmerged, mark it finished and archive it.** First put "A" in front of the issue's id in its title: "A · abc-1f2 · Move groups". Where the app lets you order sessions, keep the finished ones at the bottom, under those still running, the latest merged first. If you can't rename, move or archive one yourself, tell me once which are ready. The gate and the triage session stay open.
 
 If I tell a session to merge before you've read it, check main afterwards and say plainly that you hadn't read it.
 
@@ -84,19 +83,23 @@ Restart whenever this session gets long or loses the thread; nothing is lost. Wh
 
 ## Keeping the whole project in shape
 
-**Every issue is checked for a second way of doing something, three times, before it merges:**
+**One proper search for each piece of work, where it does the most good: before it's built.** After that, effort goes where the risk is, and nobody repeats a search because it's their turn.
 
-1. Triage writes into it which code to extend, and what should move onto it.
-2. The build session searches for itself before it writes anything, and sends you what it found.
-3. A reviewer who didn't write it searches the whole project. A second way it finds sends the change back, and the gate takes nothing without the reviewer's answer.
+- **Triage does the search** and writes what it found into the issue: what to extend, and what should move onto it.
+- **The build session works from that,** and looks further only where the code doesn't match it or it needs something the issue didn't foresee.
+- **Review weighs the change.** What can add a second way of doing something is a new function, component, rule or stored value. A change that adds one gets a real search for it, by someone who didn't write it. A change that doesn't needs no search.
 
-The audit is on top of that, never instead of it. It's for what no single change shows: several that were each right and have drifted apart, and folders, files and names that no longer make sense to a developer reading them for the first time.
+The reviewer also checks that files, folders and names still make sense to a developer new to the project. File what it finds beyond the change as issues, and suggest a priority that gets them done before more is built on top. Refactoring is real work, not something to put off.
 
-- **Every ten merges, or when I ask, file an audit and start it.** It goes ahead of the queue, and takes one of the four build places. It runs on Opus, in a fresh session, with `sessions/brief audit`. Give it every merge since the last audit's, with each one's issue pasted in. The first audit covers the whole project.
-- **File what it finds as issues,** and send them through triage like any other. Tell me in a few lines what it found. Ask me first only if it would change what someone sees, or how the project is laid out as a whole.
-- **Refactoring is real work.** It isn't put off because there are features to build: suggest a priority that gets it done before more is built on top. A large reorganisation goes in when little else is open, and nothing that touches those files starts until it's merged.
-- Close the audit's issue with the last merge it covered, so the next one knows where to start.
-- When sessions report the same thing missing from their issues more than once, change the document or the role's instructions that should have said it.
+**An audit is for when that isn't holding,** and there's no schedule for one. Start one when I ask, or suggest it in one line when you see a sign:
+
+- Reviewers keep finding second ways of doing the same kind of thing, or keep pointing at the same area.
+- The two lists turn out to be wrong more than once.
+- Several changes have landed in one area and its layout no longer suits what it holds.
+
+It covers that area only, unless I ask for the whole project. It runs in a fresh session on Opus, with `sessions/brief audit`; its first message names the area and what made you ask. What it finds goes through triage like any other issue. Ask me before a large reorganisation, and start nothing else in those files until it's merged.
+
+When sessions report the same thing missing from their issues more than once, change the document or the role's instructions that should have said it.
 
 ## Documents you keep
 

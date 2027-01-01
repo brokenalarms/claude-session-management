@@ -18,7 +18,7 @@ The project's own rules are in `CLAUDE.md` and the documents it names. Read them
 
 This is what I care about most: the same rule or component is never built twice.
 
-**The scope is the question, not the files.** Before building, find everything in the project that already does this kind of thing, including what only nearly fits. Then:
+**The scope is the question, not the files.** Work out what in the project already does this kind of thing, including what only nearly fits. Triage does that search once and writes it in the issue, under "Reuse"; work from it, and search again only for what it doesn't cover. Then:
 
 1. **It fits:** use it.
 2. **It nearly fits, or could clearly cover more:** widen it, so that one component sets the layout, formatting and look for everything of its kind, or one function answers every form of the question. Move everything that fits onto it, including what never used it, and delete the copies. That's part of the job, however many files it touches. Do it first, as its own commit that changes nothing anyone can see, then add the new thing.
@@ -28,7 +28,7 @@ A rule is one small pure function that everything calls. A look is one shared co
 
 Widen for what the project does now, not for what it might do. A helper used once, or a component with a switch for every caller, is worse than what it replaced.
 
-**Two lists remember this, so no session has to:** `docs/architecture.md` § One answer to each question says which function answers each question, and `docs/design.md` § Components says which component does each job. Look there first. A change that adds, moves or removes one updates its line in the same commit. They can miss something, so search the code too.
+**Two lists remember this, so no session has to:** `docs/architecture.md` § One answer to each question says which function answers each question, and `docs/design.md` § Components says which component does each job. Look there first. A change that adds, moves or removes one updates its line in the same commit. They can miss something, so a search for one that's new goes through the code too.
 
 ## Leave it better than you found it
 
