@@ -97,7 +97,8 @@ cat >"$tmp/bin/xcodebuild" <<'X'
 #!/bin/sh
 echo "xcodebuild $*" >>"$FAKE/log"; mkdir -p build/Build/Products/Debug-iphonesimulator/MyApp.app
 X
-printf '#!/bin/sh\n' >"$tmp/bin/open"
+# The Simulator app isn't needed, and can't always be found: nothing may depend on opening it.
+printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/open"
 chmod +x "$tmp/bin/"*; export PATH="$tmp/bin:$PATH"
 sim=sessions/platforms/ios/simulator
 ! $sim take a-0 >/dev/null 2>&1; ok "nothing to lend before the pool is made" $?

@@ -101,7 +101,6 @@ for bundle, app in json.load(sys.stdin).items():
             || { echo "\"$2\" isn't one of this project's simulators. See: simulator list" >&2; exit 2; }
         boot "$2"
         [[ "$verb" == run ]] || { echo "$2 is ready."; exit 0; }
-        open -a Simulator --args -CurrentDeviceUDID "$2"
         sessions/platforms/ios/build-app "id=$2"
         app=
         for found in build/Build/Products/Debug-iphonesimulator/*.app; do

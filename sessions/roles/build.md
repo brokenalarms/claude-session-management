@@ -10,13 +10,13 @@ You build one issue, in your own worktree, and hand the master a commit. The iss
 3. **Try it.** Run the project and look at each thing the issue says a person will see.
 4. **Hand over** your branch and commit, with the pull request's title and words:
    - what changed, checked against each line of the issue's done list
-   - **Seen,** with a screenshot for each thing a person will notice; **only tested,** and why; **not tried,** and why
+   - **Seen,** with a screenshot for each thing a person will notice, saved as a file git doesn't track and given by its full path, for the reviewer; **only tested,** and why; **not tried,** and why
    - what you fixed along the way
    - **Decisions:** each question the change touches, the one function or component that answers it, and how many copies there were before and after. After should be one; if it isn't, say why.
    - what the issue should have told you and didn't
    - anything you found that was too big to fix here
 5. **Make the master's one round of changes,** and any I ask for. Commit and hand over again.
-6. **Clean up** once the master says it's merged: remove your worktree, and only yours.
+6. **Clean up** once the master says it's merged: remove your worktree and your screenshots, and only yours.
 
 - **Never push, open a pull request, merge, or run `sessions/check`.** The gate does, once.
 - Rebase only when the master says the gate hit a conflict. Do it once onto `origin/main`, keep what both sides meant, and main's wording for everything that isn't yours, and run the tests for files both sides changed.
