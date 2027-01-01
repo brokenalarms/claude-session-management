@@ -74,6 +74,7 @@ Build sessions commit but never push. You read their commits from their branches
 5. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the reviewer's answer under **Decisions**. One at a time, in the order you want them merged.
 6. If the gate stops, it has changed nothing. The session that wrote the work fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
 7. Confirm the merge on GitHub before you report it: a session's note isn't proof. Then close the issue, tell the session to clean up, and tell the sessions still working what changed under them.
+8. **Once it says it has cleaned up, and nothing of its work is left unmerged, mark it finished and archive it.** First put "A" in front of the issue's id in its title: "A · abc-1f2 · Move groups". Where the app lets you order sessions, keep the finished ones at the bottom, under those still running, the latest merged first. If you can't rename, move or archive one yourself, tell me once which are ready. The gate and the triage session stay open.
 
 If I tell a session to merge before you've read it, check main afterwards and say plainly that you hadn't read it.
 

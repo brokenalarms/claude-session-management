@@ -40,7 +40,7 @@ Fix the problems you find in the code you touch: a copy, a confusing name, dead 
 
 ## Issues
 
-Each piece of work is an issue, and its id is its number everywhere: session title, branch, worktree and pull request. The master and triage keep the list. Everyone else is given an issue's text, and tells the master what should change in it.
+Each piece of work is an issue, and its id is its number everywhere: session title, branch, worktree and pull request. A pull request's title starts with it in brackets, "[abc-1f2] Move groups", so the merge can be traced back to it. So does a GitHub issue's, if one is opened for the same work. The master and triage keep the list. Everyone else is given an issue's text, and tells the master what should change in it.
 
 ## What nobody does
 
