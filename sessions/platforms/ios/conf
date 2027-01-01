@@ -4,7 +4,9 @@ IOS_SCHEME=@SCHEME@
 IOS_PROJECT=@SCHEME@.xcodeproj
 # Added to every xcodebuild, such as (-skipMacroValidation).
 IOS_BUILD_ARGS=()
-# The simulators the build sessions share: what kind, and how many.
+# The simulators the build sessions share: what kind, how many, and how many stay on. There are
+# more than stay on so that a session can be started in place of a blocked one.
 # `xcrun simctl list devicetypes` lists the kinds. A Mac slows badly past about five.
 IOS_DEVICE="iPhone 17"
-IOS_SIMULATORS=4
+IOS_SIMULATORS=7
+IOS_SIMULATORS_ON=4

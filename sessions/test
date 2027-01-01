@@ -51,6 +51,26 @@ done
 for command in 'git status' 'ls abd bd.txt' 'cat .beads/x'; do guard "$tmp/plain-work" "$command"; ok "build can run: $command" $?; done
 guard "$tmp/plain" 'bd ready'; ok "the master can run bd" $?
 
+echo "== Keeping the master going"
+cd "$tmp/plain" || exit 1
+stop() { (cd "$1" && printf '{"session_id":"%s","stop_hook_active":%s}' "$2" "$3" | sessions/keep-going 2>&1); }
+printf '{"session_id":"m-1","tool_input":{"command":"sessions/brief master"}}' | sessions/guard
+stop "$tmp/plain" m-1 false >/dev/null; ok "it may stop when nothing is released" $?
+for n in 1 2 3 4 5; do bd create "Issue $n" -a ralph-loop --silent >>"$tmp/ids"; done
+bd create "Raised only" -a ralph-task --silent >/dev/null
+out=$(stop "$tmp/plain" m-1 false); [[ $? -eq 2 ]]; ok "it's sent back while places are free" $?
+yes "and told what's there" '5 released and ready, 0 of 4 build places working, 0 blocked' "$out"
+stop "$tmp/plain" m-1 true >/dev/null; ok "it's asked once a turn" $?
+stop "$tmp/plain" b-1 false >/dev/null; ok "another session stops as usual" $?
+sessions/keep-going off >/dev/null; stop "$tmp/plain" m-1 false >/dev/null; ok "paused, it may stop" $?
+sessions/keep-going on >/dev/null; ! stop "$tmp/plain" m-1 false >/dev/null; ok "and goes on again" $?
+head -4 "$tmp/ids" | while read -r id; do bd update "$id" --status in_progress >/dev/null; done
+stop "$tmp/plain" m-1 false >/dev/null; ok "with four working, it may stop" $?
+bd update "$(head -1 "$tmp/ids")" --add-label stuck >/dev/null
+yes "a blocked one's place is filled" '3 of 4 build places working, 1 blocked' "$(stop "$tmp/plain" m-1 false)"
+for n in 6 7 8; do bd update "$(bd create "Issue $n" -a ralph-loop --silent)" --status in_progress --add-label stuck >/dev/null; done
+stop "$tmp/plain" m-1 false >/dev/null; ok "with seven open, it may stop" $?
+
 echo "== Checks"
 cd "$tmp/plain-work" || exit 1
 echo x >>docs/design.md; git commit -qam docs
@@ -103,11 +123,16 @@ chmod +x "$tmp/bin/"*; export PATH="$tmp/bin:$PATH"
 sim=sessions/platforms/ios/simulator
 ! $sim take a-0 >/dev/null 2>&1; ok "nothing to lend before the pool is made" $?
 $sim pool >/dev/null; $sim pool >/dev/null
-[[ $(grep -c '^create' "$FAKE/log") -eq 4 ]]; ok "the pool is four, and made once" $?
+[[ $(grep -c '^create' "$FAKE/log") -eq 7 ]]; ok "the pool is seven, and made once" $?
+! grep -q 'bootstatus ID-5' "$FAKE/log"; ok "only the first four are started" $?
 [[ "$($sim take a-1)" == ID-1 && "$($sim take a-1)" == ID-1 ]]; ok "an issue keeps its simulator" $?
 [[ "$(cd "$tmp/phone-work" && $sim take a-2)" == ID-2 ]]; ok "another worktree gets a different one" $?
-$sim take a-3 >/dev/null; $sim take a-4 >/dev/null
-! $sim take a-5 >/dev/null 2>&1; ok "a fifth waits" $?
+for n in 3 4 6 7 8; do $sim take a-$n >/dev/null; done
+: >"$FAKE/log"; $sim rest a-1 >/dev/null; yes "a blocked session's is shut down" 'shutdown ID-1' "$(cat "$FAKE/log")"
+yes "and still lent" '^ID-1 .* a-1$' "$($sim list)"
+: >"$FAKE/log"; $sim give-back a-8 >/dev/null; yes "an extra one is shut down when it's given back" 'shutdown ID-7' "$(cat "$FAKE/log")"
+$sim take a-8 >/dev/null
+! $sim take a-5 >/dev/null 2>&1; ok "an eighth waits" $?
 yes "list shows who has which" '^ID-2  My App 2  a-2$' "$($sim list)"
 : >"$FAKE/log"; $sim give-back a-2 >/dev/null; ok "one is given back" $?
 yes "its app is deleted" 'uninstall ID-2 com.me.app' "$(cat "$FAKE/log")"

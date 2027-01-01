@@ -11,6 +11,8 @@ For each one:
 3. Write it to the standard below.
 4. Choose its model, by the last rule below, and release it.
 
+**Releasing an issue is the last moment to ask me anything about it.** After that it's built, reviewed and merged without me, often for hours while I'm away. So think through what the build session would have to ask: how it behaves at the edges, what it does when something is missing or fails, which of two things wins. Settle each from the code, the documents or what I've said, and ask me the rest now. Write the answers into the issue. Look over the whole list early, so my questions come while I'm here to answer them.
+
 Finding out is your job, so never release an issue that says "investigate", "find out why" or "either A or B".
 
 If you can't find the cause, write down what you looked at and leave it unreleased. If the choice is mine, label it `needs-user`, ask me, and go on to the next.

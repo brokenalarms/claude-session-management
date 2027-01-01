@@ -16,7 +16,11 @@ You build one issue, in your own worktree, and hand the master a commit. The iss
    - what the issue should have told you and didn't
    - anything you found that was too big to fix here
 5. **Make the master's one round of changes,** and any I ask for. Commit and hand over again.
-6. **Clean up** once the master says it's merged: remove your worktree and your screenshots, and only yours.
+6. **Finish up** once the master says it's merged, so that this session can be archived:
+   - Remove your worktree and your screenshots, and only yours. Stop anything you left running.
+   - Leave nothing open: no unticked task, no question, no offer of more work. Anything left over goes to the master, not in your last message.
+   - If you can rename this session, put "A" in front of its title.
+   - Tell the master you've finished, then end by offering me one thing only: to archive this session, with the app's own archive button if it has one.
 
 - **Never push, open a pull request, merge, or run `sessions/check`.** The gate does, once.
 - Rebase only when the master says the gate hit a conflict. Do it once onto `origin/main`, keep what both sides meant, and main's wording for everything that isn't yours, and run the tests for files both sides changed.

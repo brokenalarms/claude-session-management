@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# A Claude Code hook, run when a session is about to stop: sends the master back to work while
+# there are free build places and released issues to fill them.
+#   sessions/keep-going off    let the master stop, when the user says to pause
+#   sessions/keep-going on     back to work
+# The master is the session sessions/guard noted when it ran `sessions/brief master`. Any other
+# session stops as usual. It asks once a turn, so a queue that can't move never traps the master.
+set -uo pipefail
+places=4 most=7   # sessions working, and open with blocked ones counted: as in sessions/roles/master.md
+
+common=$(cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd) || exit 0
+case "${1:-}" in
+    off) touch "$common/sessions-paused"; echo "Paused: nothing new is started until sessions/keep-going on."; exit 0 ;;
+    on) rm -f "$common/sessions-paused"; echo "On: the queue is worked until it's empty."; exit 0 ;;
+esac
+
+input=$(cat)
+field() { printf '%s' "$input" | tr -d '\n' | sed -nE "s/.*\"$1\" *: *\"?([^\",}]*).*/\1/p"; }
+[[ -f "$common/session-master" && "$(field session_id)" == "$(cat "$common/session-master")" ]] || exit 0
+[[ "$(field stop_hook_active)" != true && ! -f "$common/sessions-paused" ]] || exit 0
+command -v bd >/dev/null || exit 0
+
+# Each issue has one "priority" at the top level of its entry, four spaces in.
+count() { grep -c '^    "priority":' || true; }
+ready=$(bd ready --assignee ralph-loop --limit 0 --json 2>/dev/null | count)
+open=$(bd list --assignee ralph-loop --status in_progress --limit 0 --json 2>/dev/null | count)
+working=$(bd list --assignee ralph-loop --status in_progress --exclude-label stuck --limit 0 --json 2>/dev/null | count)
+[[ "$ready" -gt 0 && "$working" -lt "$places" && "$open" -lt "$most" ]] || exit 0
+
+echo "Don't stop yet: $ready released and ready, $working of $places build places working, $((open - working)) blocked. Fill the free places from the queue now, without asking. If an issue can't be started, say which and why, and what would free it. If the user told you to pause, run: sessions/keep-going off" >&2
+exit 2

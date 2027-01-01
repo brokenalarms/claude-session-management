@@ -18,6 +18,22 @@ Only the master and triage know about Beads. The others are given an issue's tex
 
 An issue's path: you raise it → the master files it → (if it changes how something looks, `design` agrees it with you) → `triage` writes it up and releases it → `build` → the master and `review` read it → `gate` merges it.
 
+## Leaving it to work
+
+The master works the queue until it's empty, without asking. To pause it, tell it to. Questions are for before an issue is released: triage asks them, and once it's released it's built and merged without you.
+
+Four sessions build at once. If one is stuck waiting on you, the master starts another in its place, up to seven open, so one prompt doesn't stall the rest.
+
+It can only do that if its session, and those it starts, don't stop to ask you for permission. Claude Code ignores this setting in a project's own files, so it's yours to make, once, in `~/.claude/settings.json` on your computer:
+
+```json
+{ "permissions": { "defaultMode": "auto" } }
+```
+
+- **Auto** runs without routine prompts, and a second check looks at each action first. From a session in Auto, new sessions usually open without a card to click.
+- **Bypass permissions** has no checks at all. Turn it on in the desktop app under Settings, Claude Code.
+- A mode you pick in a session is remembered for that folder and wins over this, so check the master's own mode, under its prompt box, before you leave it.
+
 ## Which model does the work
 
 Triage puts a model on each issue, and the master starts the session on it. Most issues get Sonnet, because triage has already worked out what changes and where. Opus is for an issue that still needs judgment, and the issue says why. Triage and design run on Opus; the gate runs on Sonnet.
@@ -30,7 +46,7 @@ Two lists in the repository hold what the project already has: `docs/architectur
 
 ## Simulators (iOS only)
 
-There are four, made once and lent to one build session at a time. When work is merged its app is deleted and the simulator, still running, goes to the next session. A session asks for access to its simulator before anything else, so any permission is asked for at the start.
+There are seven, made once and lent to one build session at a time. Four stay on; the others are for sessions started in place of blocked ones. Approve all seven when they're made, so nothing asks while you're away. When work is merged its app is deleted and the simulator, still running, goes to the next session. A session asks for access to its simulator before anything else, so any permission is asked for at the start. The permission mode doesn't cover this one: only **Always allow** does.
 
 The first time Claude asks to use each one, choose **Always allow**: that covers every later session. **Allow** covers only the session that asked.
 
@@ -41,6 +57,7 @@ The first time Claude asks to use each one, choose **Always allow**: that covers
 | `project.conf` | The project's name and platform |
 | `checks.sh` | The project's own checks: tests, lint, build |
 | `sessions/guard` | Stops a build, design or gate session from running Beads |
+| `sessions/keep-going` | Sends the master back to work while there's a free place and something to build. `off` pauses it, `on` resumes |
 | `sessions/brief <role>` | Prints a role's instructions, with the platform's added if the project has one |
 | `sessions/check` | What the gate runs: `checks.sh`, unless only documents changed |
 | `sessions/roles/` | The instructions themselves. `all.md` goes to every role |

@@ -28,4 +28,5 @@ Beads (`bd`) is the one list of what's open.
 | Change its text | `bd update <id> -d "<text>" --acceptance "<numbered list>"` |
 | Release it | `bd update <id> -a ralph-loop --actor ralph-task --set-metadata model=<sonnet or opus>`, and `--set-metadata effort=high` if it needs it |
 | Start it | `bd update <id> --status in_progress --actor ralph-loop` |
+| Mark its session blocked, or moving again | `bd update <id> --actor ralph-loop --add-label stuck` / `--remove-label stuck` |
 | Close it | `bd close <id> --actor ralph-loop --reason "<merge commit>"` |
