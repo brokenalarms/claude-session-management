@@ -27,7 +27,7 @@ done
 [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]*$ ]] || fail "The name can hold letters, numbers, spaces, dots, dashes and underscores."
 [[ "$(git rev-parse --show-toplevel 2>/dev/null)" == "$(pwd -P)" ]] || fail "Run this in a git repository, with sessions/ at its root."
 [[ ! -f project.conf ]] || fail "This project is already set up: project.conf exists."
-command -v bd >/dev/null || fail "Install Beads first: https://github.com/gastownhall/beads"
+command -v bd >/dev/null || fail "Install Beads first: brew install beads"
 from="$kit/platforms/$platform"
 if [[ "$platform" != none ]]; then
     [[ -d "$from" ]] || fail "There's no platform \"$platform\" in sessions/platforms."

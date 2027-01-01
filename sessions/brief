@@ -10,7 +10,7 @@ case "$role" in
     master | triage | design | build | review | gate) ;;
     *) echo "Usage: sessions/brief master | triage | design | build | review | gate" >&2; exit 2 ;;
 esac
-[[ -f project.conf ]] || { echo "This project isn't set up. See sessions/README.md." >&2; exit 1; }
+[[ -f project.conf ]] || { echo "This project isn't set up. Run: sessions/setup \"<project name>\"" >&2; exit 1; }
 . ./project.conf
 platform=
 if [[ "$PLATFORM" != none ]]; then

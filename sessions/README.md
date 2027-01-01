@@ -1,23 +1,5 @@
 # How the sessions work
 
-## Start a project
-
-1. Install [Beads](https://github.com/gastownhall/beads) (the `bd` command), which holds the list of work.
-2. Make a repository from this one and clone it. To add the kit to a project you already have, copy the `sessions/` folder into it instead.
-3. Run setup once, from the project's root:
-
-   ```bash
-   sessions/setup "My Project"
-   ```
-
-   For an iOS app, name the platform and the Xcode scheme:
-
-   ```bash
-   sessions/setup "My App" --platform ios --scheme MyApp
-   ```
-
-4. Fill in `CLAUDE.md` and `checks.sh`, then commit. Setup never overwrites a file of yours; it lists any it left alone and what to add to them.
-
 ## Day to day
 
 Open a session in the project and say "you're the master session". It starts the others. To start one by hand, use `/role gate`, or any role below.
