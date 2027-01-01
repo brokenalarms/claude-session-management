@@ -19,8 +19,9 @@ Beads (`bd`) is the one list of what's open.
 | File one | `bd create "<title>" -a ralph-task -p <0-4> -d "<text>"` |
 | Look for one that already exists | `bd search "<words>" --status all` |
 | Read one | `bd show <id>` |
-| See what's ready to build | `bd ready --assignee ralph-loop --limit 5` |
-| See what's ready to write up | `bd ready --assignee ralph-task` |
+| See what's ready to build | `bd ready --assignee ralph-loop --sort hybrid --limit 5` |
+| See what has waited longest | `bd ready --assignee ralph-loop --sort oldest --limit 1` |
+| See what's ready to write up | `bd ready --assignee ralph-task --sort hybrid` |
 | See what waits, and on what | `bd blocked` |
 | Make one wait on another | `bd dep add <this> <waits on that>` |
 | Say it waits on me, or no longer does | `bd update <id> --add-label needs-user` / `--remove-label needs-user` |

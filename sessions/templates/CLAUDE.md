@@ -6,7 +6,7 @@ Read `docs/architecture.md` and `docs/design.md` before changing anything.
 
 ## Your role
 
-Several sessions share this project. If you're told you're the master, triage, design, build, review or gate session, run `sessions/brief <role>` and follow what it prints. With no role, work on what you're asked directly.
+Several sessions share this project. If you're told you're the master, triage, design, build, review, gate or audit session, run `sessions/brief <role>` and follow what it prints. With no role, work on what you're asked directly.
 
 Project rules live in this repository: here, or in the documents this file names. A new one goes here in your pull request, replacing the rule it changes.
 

@@ -15,7 +15,8 @@ fi
 
 log=$(mktemp "${TMPDIR:-/tmp}/ios-build.XXXXXX")
 if xcodebuild -project "$IOS_PROJECT" -scheme "$IOS_SCHEME" -configuration Debug \
-    -destination "$1" -derivedDataPath build "${@:2}" build >"$log" 2>&1; then
+    -destination "$1" -derivedDataPath build \
+    ${IOS_BUILD_ARGS[@]+"${IOS_BUILD_ARGS[@]}"} "${@:2}" build >"$log" 2>&1; then
     rm -f "$log"
 else
     grep -E '(error|fatal):' "$log" | sort -u | head -40 >&2 || true

@@ -10,7 +10,8 @@ Open a session in the project and say "you're the master session". It starts the
 | `triage` | Reads the code and writes each issue so it can be built cold, then releases it | Changes code |
 | `design` | Draws a change with you, round by round, until you agree it | Builds it |
 | `build` | Builds one issue, and tries it | Pushes, or runs the full checks |
-| `review` | Looks for a second copy of something the project already does | Sees the master's opinion first |
+| `review` | Checks the issue is done, that nothing already did it, and that a new developer could find it | Sees the master's opinion first |
+| `audit` | Only when there's a sign of drift, or you ask: reads one area as a whole for things built twice and layout a new developer couldn't follow | Changes code: what it finds becomes issues |
 | `gate` | Rebases, runs the checks once, pushes and merges | Writes or fixes anything |
 
 Only the master and triage know about Beads. The others are given an issue's text and report back; a hook blocks `bd` in their worktrees.
@@ -23,7 +24,9 @@ Triage puts a model on each issue, and the master starts the session on it. Most
 
 ## How things stay in one place
 
-Two lists in the repository hold what the project already has: `docs/architecture.md` (which function answers each question) and `docs/design.md` (which component does each job). Triage names what to reuse in each issue, the master compares that with everything else in progress, and the reviewer sends back a second copy or an out-of-date list. None of it depends on one session's memory, so restart the master whenever it gets long.
+The shape is settled before the building. Triage looks at where each piece of work belongs and whether the code is ready to take it; if it isn't, reshaping it comes first, in the same issue. Clean-up that's unrelated to the work is filed at low priority, and one build place is kept for whatever has waited longest, so it gets done.
+
+Two lists in the repository hold what the project already has: `docs/architecture.md` (which function answers each question) and `docs/design.md` (which component does each job). Triage names what to reuse in each issue, the master compares that with everything else in progress, the build session works from it, and review searches again only for what a change adds that triage didn't foresee. A second copy or an out-of-date list goes back. The gate merges nothing without the review's answer. None of it depends on one session's memory, so restart the master whenever it gets long.
 
 ## Simulators (iOS only)
 

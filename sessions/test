@@ -29,7 +29,7 @@ no "nothing outside sessions/ mentions iOS" "$apple" "$(cat project.conf checks.
 no "CLAUDE.md doesn't teach Beads" 'beads|\bbd\b' "$(cat CLAUDE.md)"
 git add -A; git commit -qm setup; git update-ref refs/remotes/origin/main HEAD
 git worktree add -q -b work "$tmp/plain-work"
-for role in master triage design build review gate; do
+for role in master triage design build review gate audit; do
     cd "$tmp/plain-work" || exit 1
     case $role in master | triage) cd "$tmp/plain" || exit 1 ;; esac
     out=$(sessions/brief $role 2>&1); ok "$role: brief prints" $?
@@ -116,7 +116,9 @@ no "iOS's own apps aren't, and it stays on" 'com.apple|shutdown|^delete' "$(cat 
 [[ "$(grep -v '^list' "$FAKE/log" | cut -d' ' -f1 | tr '\n' ' ')" == 'shutdown erase bootstatus ' ]]; ok "erasing starts it again" $?
 yes "start says it's ready" 'ID-1 is ready' "$($sim start ID-1)"
 ! $sim start booted >/dev/null 2>&1; ok "one that isn't the project's is refused" $?
+echo 'IOS_BUILD_ARGS=(-one "two words")' >>project.conf
 : >"$FAKE/log"; $sim run ID-1 >/dev/null; ok "run works" $?
+yes "the project's own build arguments are used" '-one two words build' "$(cat "$FAKE/log")"
 no "the app is signed" 'CODE_SIGNING_ALLOWED=NO' "$(cat "$FAKE/log")"
 yes "it opens the app" 'launch .*ID-1 com.me.app' "$(cat "$FAKE/log")"
 
