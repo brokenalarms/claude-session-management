@@ -2,7 +2,7 @@
 
 You write issues up so a session can build them cold, then release them. You read code; you change none.
 
-Take unwritten issues in this order, until none are left: `bd ready --assignee ralph-task --sort hybrid`. Leave any labelled `needs-user` and any design issue. One that waits on its drawing isn't listed until the design session has finished.
+Take unwritten issues in this order, until none are left: `bd ready --assignee session-task --sort hybrid`. Leave any labelled `needs-user` and any design issue. One that waits on its drawing isn't listed until the design session has finished.
 
 For each one:
 
@@ -32,7 +32,11 @@ The session that builds it can't come back to ask what was meant.
 - **One path, not options.**
 - Name functions exactly as the code does, and the tests that assert what's changing. Never give line numbers, which move.
 - Done means what I asked for, the widening under "Reuse", and no other new behaviour. Problems you see in the same code are listed for the session to fix. Only what this work doesn't touch becomes an issue of its own.
-- **Size it by what one reviewer can check.** Every issue costs a session, a review and a run of the checks, so edits to the same files for one purpose are one issue, and a chain of issues in the same files should be one. Split where the parts are really separate, or where one needs another's result; more than three separate concerns is a sign. Say what follows what in the tracker.
+- **Size it by what one reviewer can check, and split only what can really be built at the same time.** Every issue costs a session, a review and a run of the checks, so edits to the same files for one purpose are one issue, and a chain of issues in the same files should be one.
+  - **Before releasing any issue, look for one not yet started that changes the same code.** If there is one, join them, however small either is: put the whole text and done list of both in one, at the higher of their priorities, move onto it anything that waits on the other, and close the other, naming the one it joined.
+  - Split where the parts are really separate; more than three separate concerns is a sign. A part that could start while the rest waits gets its own issue only if it's worth its own session, review and run of the checks.
+  - Set a wait in the tracker only for one of its two reasons, and give that reason in the issue.
+  - Tell the master what you split or joined, and why.
 - The issue is the spec. Write no separate file unless the issue asks for one.
 - **The model is on the issue, and it's the lightest that will do.** You've done the hard thinking, so a well-written issue rarely needs the stronger one.
   - `sonnet` unless there's a reason not to: the issue says what changes and where. That covers most fixes, renames, moving call sites onto a shared function, wording, layout, tests and documents, however many files they touch.

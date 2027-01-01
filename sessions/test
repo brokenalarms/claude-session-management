@@ -27,7 +27,9 @@ grep -q '^# Plain Thing' README.md; ok "the kit's README gives way" $?
 apple='ios|iphone|simulator|xcode|swift'
 no "nothing outside sessions/ mentions iOS" "$apple" "$(cat project.conf checks.sh CLAUDE.md README.md .gitignore docs/*)"
 no "CLAUDE.md doesn't teach Beads" 'beads|\bbd\b' "$(cat CLAUDE.md)"
-git add -A; git commit -qm setup; git update-ref refs/remotes/origin/main HEAD
+git add -A; git commit -qm setup
+yes "with nothing on main, brief uses the checkout and says so" "from this checkout" "$(sessions/brief master)"
+git clone -q --bare . "$tmp/plain.git"; git remote add origin "$tmp/plain.git"; git fetch -q origin
 git worktree add -q -b work "$tmp/plain-work"
 for role in master triage design build review gate audit; do
     cd "$tmp/plain-work" || exit 1
@@ -36,11 +38,21 @@ for role in master triage design build review gate audit; do
     no "$role: no iOS" "$apple" "$out"
     case $role in
         master | triage) yes "$role: has the tracker" 'bd create' "$out" ;;
-        *) no "$role: isn't told about the tracker" 'beads|bd |ralph' "$out" ;;
+        *) no "$role: isn't told about the tracker" 'beads|bd |ralph|session-(task|loop)' "$out" ;;
     esac
 done
 ! sessions/brief nobody >/dev/null 2>&1; ok "an unknown role is refused" $?
 ! (cd "$tmp/plain" && sessions/brief build) >/dev/null 2>&1; ok "build is refused in the main checkout" $?
+
+git clone -q "$tmp/plain.git" "$tmp/other"
+(cd "$tmp/other" && echo 'A newer rule.' >>sessions/roles/build.md && git commit -qam rule && git push -q origin main)
+cd "$tmp/plain-work" || exit 1
+out=$(sessions/brief build); yes "an older checkout gets main's newer rule" '^A newer rule\.$' "$out"
+no "and no warning" "couldn't be fetched|from this checkout" "$out"
+git remote set-url origin "$tmp/nowhere"
+out=$(sessions/brief build); ok "brief prints when main can't be fetched" $?
+yes "from the last copy of main" '^A newer rule\.$' "$out"
+yes "and says it may be old" 'may be out of date' "$out"
 
 echo "== The guard"
 guard() { (cd "$1" && printf '{"tool_input":{"command":"%s"}}' "$2" | CLAUDE_PROJECT_DIR="$1" sessions/guard 2>/dev/null); }
@@ -56,8 +68,10 @@ cd "$tmp/plain" || exit 1
 stop() { (cd "$1" && printf '{"session_id":"%s","stop_hook_active":%s}' "$2" "$3" | sessions/keep-going 2>&1); }
 printf '{"session_id":"m-1","tool_input":{"command":"sessions/brief master"}}' | sessions/guard
 stop "$tmp/plain" m-1 false >/dev/null; ok "it may stop when nothing is released" $?
-for n in 1 2 3 4 5; do bd create "Issue $n" -a ralph-loop --silent >>"$tmp/ids"; done
-bd create "Raised only" -a ralph-task --silent >/dev/null
+bd create "Ralph's" -a ralph-loop --silent >/dev/null
+stop "$tmp/plain" m-1 false >/dev/null; ok "ralph's released issues aren't the master's" $?
+for n in 1 2 3 4 5; do bd create "Issue $n" -a session-loop --silent >>"$tmp/ids"; done
+bd create "Raised only" -a session-task --silent >/dev/null
 out=$(stop "$tmp/plain" m-1 false); [[ $? -eq 2 ]]; ok "it's sent back while places are free" $?
 yes "and told what's there" '5 released and ready, 0 of 4 build places working, 0 blocked' "$out"
 stop "$tmp/plain" m-1 true >/dev/null; ok "it's asked once a turn" $?
@@ -68,7 +82,7 @@ head -4 "$tmp/ids" | while read -r id; do bd update "$id" --status in_progress >
 stop "$tmp/plain" m-1 false >/dev/null; ok "with four working, it may stop" $?
 bd update "$(head -1 "$tmp/ids")" --add-label stuck >/dev/null
 yes "a blocked one's place is filled" '3 of 4 build places working, 1 blocked' "$(stop "$tmp/plain" m-1 false)"
-for n in 6 7 8; do bd update "$(bd create "Issue $n" -a ralph-loop --silent)" --status in_progress --add-label stuck >/dev/null; done
+for n in 6 7 8; do bd update "$(bd create "Issue $n" -a session-loop --silent)" --status in_progress --add-label stuck >/dev/null; done
 stop "$tmp/plain" m-1 false >/dev/null; ok "with seven open, it may stop" $?
 
 echo "== Checks"
@@ -93,8 +107,9 @@ project phone
 sessions/setup "My App" --platform ios --scheme MyApp >/dev/null 2>&1; ok "setup works" $?
 yes "project.conf has the scheme" 'IOS_SCHEME=MyApp' "$(cat project.conf)"
 yes "checks.sh builds for iOS" 'build-app' "$(cat checks.sh)"
-git add -A; git commit -qm setup; git worktree add -q -b work "$tmp/phone-work"
+git add -A; git commit -qm setup; git update-ref refs/remotes/origin/main HEAD; git worktree add -q -b work "$tmp/phone-work"
 yes "the master is told about simulators" 'simulator take' "$(sessions/brief master)"
+yes "and the tool that asks for one" 'mcp__Claude_Code_iOS_Simulator__control' "$(sessions/brief master)"
 yes "so is a build session" 'simulator start' "$(cd "$tmp/phone-work" && sessions/brief build)"
 no "the gate isn't" 'simulator' "$(cd "$tmp/phone-work" && sessions/brief gate)"
 

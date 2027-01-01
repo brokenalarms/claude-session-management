@@ -15,6 +15,8 @@ You build one issue, in your own worktree, and hand the master a commit. The iss
    - **Decisions:** each question the change touches, the one function or component that answers it, and how many copies there were before and after. After should be one; if it isn't, say why.
    - what the issue should have told you and didn't
    - anything you found that was too big to fix here
+
+   Then tell me where it is: with the master to read. When the master says it's gone to the gate, tell me that too.
 5. **Make the master's one round of changes,** and any I ask for. Commit and hand over again.
 6. **Finish up** once the master says it's merged, so that this session can be archived:
    - Remove your worktree and your screenshots, and only yours. Stop anything you left running.

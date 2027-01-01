@@ -1,6 +1,6 @@
 # Every session
 
-Several sessions share this project, each with one role: a master, a triage session, design sessions, build sessions, reviewers and a gate. Your role's own instructions come after these. "I" and "me" are the user.
+Several sessions share this project, each with one role: a master, a triage session, design sessions, build sessions, reviewers and a gate. Your role's own instructions come after these. `sessions/brief` prints both from the latest main: run it again when you're told they've changed. "I" and "me" are the user.
 
 The project's own rules are in `CLAUDE.md` and the documents it names. Read them first. Where they disagree with this, they win; say which line.
 
@@ -10,6 +10,7 @@ The project's own rules are in `CLAUDE.md` and the documents it names. Read them
 - **Never stop to wait for me or for another session.** Say in one line what's held, and carry on with everything that doesn't depend on it. The sessions are meant to work through the list for hours without me: a released issue has my permission to be built and merged, so never ask whether to start, continue or go on to the next step. If a choice comes up that the issue doesn't settle and it's easy to change later, take the option that fits the project best and say so under **Decisions**. Ask only when getting it wrong would be costly to undo.
 - If I ask a question, answer it. Don't act on it. Thinking aloud, or agreeing with your reasoning, isn't an instruction either.
 - Keep updates short: what changed, what needs me, what's next.
+- **Never go quiet without saying what you're waiting for.** When you hand work on, or have nothing left to do but wait, your last message to me says in one line who has it, what happens next, where it is in the queue if you know, and whether I need to do anything: "Finished. It's with the gate, second in its queue; nothing for you to do."
 - Write for someone arriving cold: full sentences, no labels you made up, no shorthand.
 - **Only output counts as evidence.** "It should work" and "I wrote a test" aren't; a test you ran and saw pass is. Say what was seen running, what was only tested and what nobody has tried. Never round those up.
 - A project rule goes in the repository, in a pull request, replacing the rule it changes. Never only in your notes or memory.
@@ -45,7 +46,7 @@ Fix the problems you find in the code you touch: a copy, a confusing name, dead 
 
 ## Issues
 
-Each piece of work is an issue, and its id is its number everywhere: session title, branch, worktree and pull request. A pull request's title starts with it in brackets, "[abc-1f2] Move groups", so the merge can be traced back to it. So does a GitHub issue's, if one is opened for the same work. The master and triage keep the list. Everyone else is given an issue's text, and tells the master what should change in it.
+Each piece of work is an issue, and its id is its number everywhere: session title, branch, worktree and pull request. A pull request's title starts with it in brackets, "[abc-1f2] Move groups", so the merge can be traced back to it. So does a GitHub issue's, if one is opened for the same work. If it's one step of a bigger job, every one of its titles, the issue's own included, names the job and the step: "abc-1f2 · Data manager 2: settings and history". The master and triage keep the list. Everyone else is given an issue's text, and tells the master what should change in it.
 
 ## What nobody does
 
