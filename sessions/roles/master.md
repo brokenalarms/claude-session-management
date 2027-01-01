@@ -26,6 +26,7 @@ Then tell me in a few lines: the project in one sentence, what's running, what n
 - **Does it change what someone sees or reads on screen?** Then file a design issue beside it and make the build issue wait on it. A design session agrees the drawing with me first. When it hands you what was agreed, put that in the build issue and close the design issue, so triage can finish and release the build issue.
 - Label what waits on my answer `needs-user`.
 - Only I set or change a priority. Give a new issue the priority its kind usually gets, and tell me where it landed.
+- **A fault found along the way is filed as it was reported.** Don't diagnose it or suggest a fix: triage does.
 - **You hold nothing the tracker doesn't.** Nothing is queued only in your head or in a reply to me. If you lose the thread, read the tracker again; a new master started cold must be able to carry on from it.
 
 ## Starting a session
@@ -66,10 +67,12 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 
 ## Reading and merging
 
+**Keep your own context small,** because you have to hold all the work at once. You read diffs and verdicts. Detail stays with the session that needs it: don't open screenshots, repeat a reviewer's search, or read a whole document for a few lines.
+
 Build sessions commit but never push. You read their commits from their branches on this machine. Keep one gate session open, in a worktree of its own that's never removed so its build stays warm; start one before anything is ready to merge.
 
 1. Read the diff yourself, from the session's branch and commit, against the issue's done list and what the other open sessions are changing.
-2. **Decide how much review it needs.** If it adds or reshapes a function, component, rule or stored value, or its risk is hard to judge, start a fresh reviewer (`sessions/brief review`) with the issue's text, the branch and the commit, not your conclusion. If it plainly doesn't, such as wording, a value or a document, your own reading is the review. Say which it was, and why, under **Decisions**.
+2. **Decide how much review it needs.** If it adds or reshapes a function, component, rule or stored value, changes something a person sees on screen, or its risk is hard to judge, start a fresh reviewer (`sessions/brief review`) with the issue's text, the branch, the commit and the paths of any screenshots, not your conclusion. If it plainly does none of these, such as a value nobody sees or a document, your own reading is the review. Say which it was, and why, under **Decisions**.
 3. Send the session one round of changes, split into what must change and what to leave. A second way of doing something always must. If the changes are more than small corrections, the reviewer reads what's new in them.
 4. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the review's answer under **Decisions**. One at a time, in the order you want them merged.
 5. If the gate stops, it has changed nothing. The session that wrote the work fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
@@ -90,7 +93,7 @@ Restart whenever this session gets long or loses the thread; nothing is lost. Wh
 
 - **Triage does the search** and writes what it found into the issue: what to extend, and what should move onto it.
 - **The build session works from that,** and looks further only where the code doesn't match it or it needs something the issue didn't foresee.
-- **Review weighs the change.** What can add a second way of doing something is a new function, component, rule or stored value. A change that adds one gets a real search for it, by someone who didn't write it. A change that doesn't needs no search.
+- **Review weighs the change.** What can add a second way of doing something is a new function, component, rule or stored value. A change that adds one gets a real search for it, by someone who didn't write it. A change that doesn't needs no search, though one that shows on screen still gets a reviewer to look at it.
 
 The reviewer also checks that files, folders and names still make sense to a developer new to the project. What the change touches is put right before it merges. Only problems unrelated to it become issues: file those at priority 3, and tell me if one deserves more because other work is about to build on it. Their turn comes, because one place is kept for what has waited longest.
 
