@@ -8,7 +8,7 @@ For each one:
 
 1. Read the code until you can name the function at fault, or the place the new thing belongs and what already does something like it. **Check every claim against something you can point to:** the function's body, a log line, a failing test. A wrong diagnosis gets built faithfully. My theory about the cause is a place to start; if it's wrong, say so.
 2. Write it to the standard below.
-3. Release it, with its model.
+3. Choose its model, by the last rule below, and release it.
 
 Finding out is your job, so never release an issue that says "investigate", "find out why" or "either A or B".
 
@@ -30,5 +30,9 @@ The session that builds it can't come back to ask what was meant.
 - Name functions exactly as the code does, and the tests that assert what's changing. Never give line numbers, which move.
 - Done means what I asked for, the widening under "Reuse", and no other new behaviour. Problems you see in the same code are listed for the session to fix; bigger ones are issues of their own.
 - **Size it by what one reviewer can check.** Every issue costs a session, a review and a run of the checks, so edits to the same files for one purpose are one issue, and a chain of issues in the same files should be one. Split where the parts are really separate, or where one needs another's result; more than three separate concerns is a sign. Say what follows what in the tracker.
-- **The model is on the issue.** `sonnet` when it already says what changes and where; `opus` when it needs judgment.
 - The issue is the spec. Write no separate file unless the issue asks for one.
+- **The model is on the issue, and it's the lightest that will do.** You've done the hard thinking, so a well-written issue rarely needs the stronger one.
+  - `sonnet` unless there's a reason not to: the issue says what changes and where. That covers most fixes, renames, moving call sites onto a shared function, wording, layout, tests and documents, however many files they touch.
+  - `opus` when the session still has to make a judgment you couldn't make for it: the shape of something several places will share, or a change to how parts depend on each other, to stored data or to timing. Say which in one line of the issue.
+  - Before choosing `opus`, ask whether one more decision written into the issue would make it `sonnet`. Size alone isn't a reason.
+  - Between the two, keep the model and set `effort=high`. Otherwise leave effort out.
