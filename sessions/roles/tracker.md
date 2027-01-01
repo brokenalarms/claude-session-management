@@ -25,6 +25,6 @@ Beads (`bd`) is the one list of what's open.
 | Make one wait on another | `bd dep add <this> <waits on that>` |
 | Say it waits on me, or no longer does | `bd update <id> --add-label needs-user` / `--remove-label needs-user` |
 | Change its text | `bd update <id> -d "<text>" --acceptance "<numbered list>"` |
-| Release it | `bd update <id> -a ralph-loop --actor ralph-task --set-metadata model=<sonnet or opus>` |
+| Release it | `bd update <id> -a ralph-loop --actor ralph-task --set-metadata model=<sonnet or opus>`, and `--set-metadata effort=high` if it needs it |
 | Start it | `bd update <id> --status in_progress --actor ralph-loop` |
 | Close it | `bd close <id> --actor ralph-loop --reason "<merge commit>"` |

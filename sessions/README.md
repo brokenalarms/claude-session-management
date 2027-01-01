@@ -17,6 +17,10 @@ Only the master and triage know about Beads. The others are given an issue's tex
 
 An issue's path: you raise it → the master files it → (if it changes how something looks, `design` agrees it with you) → `triage` writes it up and releases it → `build` → the master and `review` read it → `gate` merges it.
 
+## Which model does the work
+
+Triage puts a model on each issue, and the master starts the session on it. Most issues get Sonnet, because triage has already worked out what changes and where. Opus is for an issue that still needs judgment, and the issue says why. Triage and design run on Opus; the gate runs on Sonnet.
+
 ## How things stay in one place
 
 Two lists in the repository hold what the project already has: `docs/architecture.md` (which function answers each question) and `docs/design.md` (which component does each job). Triage names what to reuse in each issue, the master compares that with everything else in progress, and the reviewer sends back a second copy or an out-of-date list. None of it depends on one session's memory, so restart the master whenever it gets long.

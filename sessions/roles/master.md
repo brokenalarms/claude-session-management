@@ -37,10 +37,12 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 - The only issues you may pass over are ones that can't be done now: waiting on my answer, or changing code, or answering a question, that an open session has open. Say which and why every time, and take them as soon as they're free.
 - **Four build sessions at most,** small fixes included. Triage, design and the gate are beside them. Small fixes in the same code may share one session; say in its title which issues it takes.
 - **Keep one triage session open** whenever unwritten issues exist that aren't waiting on me or on a drawing. Start a design session for a design issue when I'm there to answer it.
-- **Name its model every time.** A session never takes yours by default.
-  - Sonnet when the issue already says what changes and where: wording, a rename, a sweep of call sites, a test, a document, a rebase. The gate too.
-  - Opus for anything that needs judgment: a design, a diagnosis, a rule several places share, triage.
-  - If a session fails or wanders on Opus, or an issue fails the same way twice, the issue is at fault: it's vague, wrong or too large. Send it back to triage; don't raise the model or just try again.
+- **Start it on the model its issue names,** which `bd show` prints under Metadata, and its effort if there is one. Never let a session take yours by default: a strong model on simple work is my tokens wasted. If you can't set the model where you start it, tell me which to choose.
+  - An issue with no model goes back to triage.
+  - The gate and a rebase run on Sonnet. Triage and design run on Opus: their judgment is what lets the building be light. A reviewer runs on the model its issue names.
+  - If a session fails on Sonnet, find out why before starting another. A vague issue goes back to triage. One that turned out to need judgment goes to Opus once; correct the model on the issue.
+  - If it fails on Opus, or the same way twice, the issue is at fault: it's vague, wrong or too large. Send it back to triage.
+  - The message in which you start it says the model, and why if it's Opus.
 - **Its title starts with the issue id:** "abc-1f2 · Move groups".
 - **Its first message is this, filled in,** with nothing about the tracker anywhere, its context or background included. A session that's told to look an issue up will go and do it, so it gets the words, not the place they're kept:
 
