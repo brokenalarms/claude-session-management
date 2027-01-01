@@ -11,7 +11,7 @@ Open a session in the project and say "you're the master session". It starts the
 | `design` | Draws a change with you, round by round, until you agree it | Builds it |
 | `build` | Builds one issue, and tries it | Pushes, or runs the full checks |
 | `review` | Checks the issue is done, that nothing already did it, and that a new developer could find it | Sees the master's opinion first |
-| `audit` | Only when there's a sign of drift, or you ask: reads one area as a whole for things built twice and layout a new developer couldn't follow | Changes code: what it finds becomes issues |
+| `audit` | Only after a long unattended run, at a sign of drift, or when you ask: reads one area, or all the run built, for things built twice, undone or not finished, and layout a new developer couldn't follow | Changes code: what it finds becomes issues |
 | `gate` | Rebases, runs the checks once, pushes and merges | Writes or fixes anything |
 
 Only the master and triage know about Beads. The others are given an issue's text and report back; a hook blocks `bd` in their worktrees.
@@ -33,6 +33,10 @@ It can only do that if its session, and those it starts, don't stop to ask you f
 - **Auto** runs without routine prompts, and a second check looks at each action first. From a session in Auto, new sessions usually open without a card to click.
 - **Bypass permissions** has no checks at all. Turn it on in the desktop app under Settings, Claude Code.
 - A mode you pick in a session is remembered for that folder and wins over this, so check the master's own mode, under its prompt box, before you leave it.
+
+Even then, the desktop app can refuse to start a session on a turn you didn't begin. The master tells you what's ready, and any message from you lets it start.
+
+If the project also runs the ralph loop, the two don't take each other's work: these sessions build what's assigned to `session-loop`, and ralph what's assigned to `ralph-loop`. Tell the master which issues are ralph's.
 
 ## Which model does the work
 
@@ -58,7 +62,7 @@ The first time Claude asks to use each one, choose **Always allow**: that covers
 | `checks.sh` | The project's own checks: tests, lint, build |
 | `sessions/guard` | Stops a build, design or gate session from running Beads |
 | `sessions/keep-going` | Sends the master back to work while there's a free place and something to build. `off` pauses it, `on` resumes |
-| `sessions/brief <role>` | Prints a role's instructions, with the platform's added if the project has one |
+| `sessions/brief <role>` | Prints a role's instructions from the latest main, with the platform's added if the project has one |
 | `sessions/check` | What the gate runs: `checks.sh`, unless only documents changed |
 | `sessions/roles/` | The instructions themselves. `all.md` goes to every role |
 | `sessions/platforms/<name>/` | What only that platform needs |

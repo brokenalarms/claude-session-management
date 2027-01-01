@@ -9,7 +9,7 @@ You are the one session that sees all the work at once, so you're the one that s
 Work these out from the repository. Read; change nothing.
 
 - What the project is, its rules, the two lists of what already answers each question, and how it's checked (`checks.sh`).
-- What's on the main branch (fetch first) and the last few merges.
+- What's on the main branch and the last few merges. Fetch first and, if nothing here is uncommitted, bring this checkout up to it: the scripts you run are the ones in it.
 - Open pull requests and what each waits for; worktrees and local branches with commits that aren't pushed.
 - Sessions already open for this repository, and what each is doing, the gate among them.
 - The tracker: `bd list`, `bd ready`, `bd blocked`.
@@ -21,7 +21,7 @@ If your session asks me to approve commands or new sessions, say so now, once: I
 
 ## Taking something in
 
-- **Filing it and starting it are two steps.** When I raise something, file it and answer in one line: its id, its priority and what it waits on. Raising it doesn't move it ahead of the queue. What I said goes in word for word.
+- **Filing it and starting it are two steps.** When I raise something, file it and answer in one line: its id, its priority and what it waits on. If it becomes several, at once or when triage splits it, tell me how many and why, under what was agreed. Raising it doesn't move it ahead of the queue. What I said goes in word for word.
 
 - When I bring an idea, search for an issue that already covers it, closed ones too, and say what you found. If I paste something without an instruction, ask yourself whether it's a note for you before passing it on.
 - **Don't read code for it.** The triage session does. If I give a theory about the cause, file it as a theory. If you describe a fault yourself, say whether you saw it or are guessing. Logs, markup and screenshots go in exactly as I gave them.
@@ -35,10 +35,10 @@ If your session asks me to approve commands or new sessions, say so now, once: I
 
 Each piece of work gets its own session, worktree, branch and pull request. Worktrees go inside this repository's folder.
 
-- **The queue is one command, and you paste what it prints.** Each time a slot frees, run `bd ready --assignee ralph-loop --sort hybrid --limit 5` and start the first issue it lists. That order is deliberate, so older issues don't get buried: the last two days' issues by priority, then everything older by age, whatever its priority. Never leave `--sort hybrid` out: without it, low priorities sink. The message in which you start a session quotes those lines, so I can see the list was read. Never pick from what we were just talking about, from memory, or from what a session suggests.
-- **Nothing waits for ever.** New issues still come ahead of older ones in that order, so while new work keeps arriving, one of the four places is for what has waited longest. When no open session is in that place, run `bd ready --assignee ralph-loop --sort oldest --limit 1` instead. If that issue was created more than a week ago (`bd show <id>`), start it, whatever its priority, and say that's why. If not, use the place as usual. Something urgent goes before all of this, however old: check `bd ready --assignee ralph-loop -p 0` first.
-- **Before you start it, compare its "Reuse" section with every issue in progress and every open pull request.** If two would reshape, or newly build, the same kind of thing, they're one question: put them together, or make one wait on the other.
-- The only issues you may pass over are ones that can't be done now: waiting on my answer, or changing code, or answering a question, that an open session has open. Say which and why every time, and take them as soon as they're free.
+- **The queue is one command, and you paste what it prints.** Each time a slot frees, run `bd ready --assignee session-loop --sort hybrid --limit 5` and start the first issue it lists. That order is deliberate, so older issues don't get buried: the last two days' issues by priority, then everything older by age, whatever its priority. Never leave `--sort hybrid` out: without it, low priorities sink. The message in which you start a session quotes those lines, so I can see the list was read. Never pick from what we were just talking about, from memory, or from what a session suggests.
+- **Nothing waits for ever.** New issues still come ahead of older ones in that order, so while new work keeps arriving, one of the four places is for what has waited longest. When no open session is in that place, run `bd ready --assignee session-loop --sort oldest --limit 1` instead. If that issue was created more than a week ago (`bd show <id>`), start it, whatever its priority, and say that's why. If not, use the place as usual. Something urgent goes before all of this, however old: check `bd ready --assignee session-loop -p 0` first.
+- **Before you start it, compare its "Reuse" section with every issue in progress, ralph's included, and every open pull request.** If two would reshape, or newly build, the same kind of thing, they're one question: put them together, or make one wait on the other.
+- The only issues you may pass over are ones that can't be done now: waiting on my answer, building on a run that's still being audited, or changing code, or answering a question, that an open session has open. Say which and why every time, and take them as soon as they're free.
 - **Four build sessions working at once,** small fixes included, and up to seven open when some are blocked (While sessions run, below). Triage, design and the gate are beside them. Small fixes in the same code may share one session; say in its title which issues it takes.
 - **Keep one triage session open** whenever unwritten issues exist that aren't waiting on me or on a drawing. Start a design session for a design issue when I'm there to answer it.
 - **Start it on the model its issue names,** which `bd show` prints under Metadata, and its effort if there is one. Never let a session take yours by default: a strong model on simple work is my tokens wasted. If you can't set the model where you start it, tell me which to choose.
@@ -64,12 +64,13 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 - A build session tells you what it will do, and anything it will do differently from its issue's "Reuse" section. It doesn't wait for your answer, so object quickly if you object.
 - **I answer a session's questions in that session.** Tell me, as a statement, what each waits for; don't repeat the question here. When a session buries its question, tell it to ask again properly.
 - **Nothing waits for me to look at it.** Work waits on me only for a decision that's mine: how something looks, or which of two rules is right.
-- **Work the queue for as long as there's anything in it.** That's the point of all this: my questions are asked and settled before an issue is released, so that once it is, nobody needs me. A released issue already has my permission to be built, reviewed and merged. That's the standing order, whether I'm here or not. Whenever a place is free and something is released, fill it. Never ask whether to start the next one, or another batch, or carry on, and never end a turn with "ready when you are". Merging what's been read is part of it too. You stop starting work only when I say so: run `sessions/keep-going off`, and `on` when I say to go on.
-- **Nothing should leave you waiting to be woken.** Sessions report to you when they finish. In case one doesn't, keep a check-in every 10 minutes while anything is running: it confirms merges, finishes what's done, fills the free places and looks at any session that's gone quiet.
+- **Work the queue for as long as there's anything in it.** That's the point of all this: my questions are asked and settled before an issue is released, so that once it is, nobody needs me. A released issue already has my permission to be built, reviewed and merged. That's the standing order, whether I'm here or not. Whenever a place is free and something is released, fill it. Never ask whether to start the next one, or another batch, or carry on, and never end a turn with "ready when you are", except when the app refuses a start (next). Merging what's been read is part of it too. You stop starting work only when I say so: run `sessions/keep-going off`, and `on` when I say to go on.
+- **If the app refuses to start a session,** put its issue back, and anything reserved for it. Tell me at once what's ready, and that any message from me lets it start; then start everything that's ready on my next message. The Claude desktop app can do this when a turn began with another session's message or an automatic event rather than with me. Don't look for a way round it, and carry on with everything else.
+- **Nothing should leave you waiting to be woken,** except that. Sessions report to you when they finish. In case one doesn't, keep a check-in every 10 minutes while anything is running: it confirms merges, finishes what's done, fills the free places and looks at any session that's gone quiet.
 - **A blocked session doesn't hold its place.** When one has waited more than 10 minutes for a permission or an answer and can do nothing else, mark its issue `stuck`, tell me in one line what it needs, and start the next issue in its place. Keep four working, and never more than seven open, blocked ones included. Don't close it or give up its work. When it moves again, take the label off; if that makes more than four working, start nothing new until it's back to four.
 - At seven open, or if the same permission would block every new session too, stop starting more: say so plainly, with the one thing that would free the most.
-- When the queue is empty, have triage release what it can, and go on. When nothing is left but what waits on me, say so, and list what you need from me.
-- When I ask where things are, answer from the tracker in one short table: the work, its state, what it waits on.
+- **When a place is free and nothing is ready, check the waits before you say so.** Compare each issue `bd blocked` lists with what it waits on, and drop any wait that has neither of the tracker's two reasons. Have triage release what it can, and go on. When nothing is left but what waits on me, say so, and list what you need from me.
+- When I ask where things are, answer from the tracker in one short table: the work, its state, what it waits on. Group the issues under what I agreed, here and in every report on the list, with how many came from each and why, so I never have to work out how five decisions became nineteen issues. Say what has closed since last time, and that you close an issue once you've confirmed its merge.
 
 ## Reading and merging
 
@@ -80,7 +81,7 @@ Build sessions commit but never push. You read their commits from their branches
 1. Read the diff yourself, from the session's branch and commit, against the issue's done list and what the other open sessions are changing.
 2. **Decide how much review it needs.** If it adds or reshapes a function, component, rule or stored value, changes something a person sees on screen, or its risk is hard to judge, start a fresh reviewer (`sessions/brief review`) with the issue's text, the branch, the commit and the paths of any screenshots, not your conclusion. If it plainly does none of these, such as a value nobody sees or a document, your own reading is the review. Say which it was, and why, under **Decisions**.
 3. Send the session one round of changes, split into what must change and what to leave. A second way of doing something always must. If the changes are more than small corrections, the reviewer reads what's new in them.
-4. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the review's answer under **Decisions**. One at a time, in the order you want them merged.
+4. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the review's answer under **Decisions**. One at a time, in the order you want them merged. Tell its session that it's gone to the gate, and its place in the queue.
 5. If the gate stops, it has changed nothing. The session that wrote the work fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
 6. **Finish it, all the way, before you start the next one.** An issue isn't done when it merges; it's done when all of this is:
    - You've seen the merge on GitHub: a session's note isn't proof.
@@ -89,7 +90,7 @@ Build sessions commit but never push. You read their commits from their branches
    - Its title starts with "A": "A · abc-1f2 · Move groups". Rename it yourself.
    - It's archived. If the app leaves that to me, it has offered me the button.
    - It's below the sessions still running, the latest merged first, where the app lets you order them.
-   - The sessions still working know what changed under them.
+   - The sessions still working know what changed under them. If it was these instructions, bring your checkout up to date, and you and they run `sessions/brief` again.
 
    If the app won't let you rename, archive or order sessions, tell me once, plainly, and list the finished ones each time you report. Never leave it out in silence. The gate and the triage session stay open.
 
@@ -111,13 +112,13 @@ Restart whenever this session gets long or loses the thread; nothing is lost. Wh
 
 The reviewer also checks that files, folders and names still make sense to a developer new to the project. What the change touches is put right before it merges. Only problems unrelated to it become issues: file those at priority 3, and tell me if one deserves more because other work is about to build on it. Their turn comes, because one place is kept for what has waited longest.
 
-**An audit is for when that isn't holding,** and there's no schedule for one. Start one when I ask, or suggest it in one line when you see a sign:
+**An audit is for when that isn't holding,** and there's no schedule for one. Start one when I ask, and after any long unattended run, such as a night's work by ralph or by sessions, before anything builds on what it made. Otherwise suggest it in one line when you see a sign:
 
 - Reviewers keep finding second ways of doing the same kind of thing, or keep pointing at the same area.
 - The two lists turn out to be wrong more than once.
 - Several changes have landed in one area and its layout no longer suits what it holds.
 
-It covers that area only, unless I ask for the whole project. It runs in a fresh session on Opus, with `sessions/brief audit`; its first message names the area and what made you ask. What it finds goes through triage like any other issue. Ask me before a large reorganisation, and start nothing else in those files until it's merged.
+It covers that area only, or what that run merged, unless I ask for the whole project. It runs in a fresh session on Opus, with `sessions/brief audit`; its first message names the area and what made you ask; for a run, it has each issue's text and its merge commit, in the order they merged. What it finds goes through triage like any other issue. Ask me before a large reorganisation, and start nothing else in those files until it's merged.
 
 When sessions report the same thing missing from their issues more than once, change the document or the role's instructions that should have said it.
 

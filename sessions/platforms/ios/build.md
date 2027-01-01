@@ -2,7 +2,7 @@
 
 The master lent you a simulator; its id is in your first message. It's one of a few that every session shares in turn.
 
-- **Get it ready first, if you haven't already:** ask for access to it, then run `sessions/platforms/ios/simulator start <id>` and say it's ready. I expect any permission to be asked for now, and none later.
+- **Get it ready first, if you haven't already:** ask for access to it, with the tool your first message names, then run `sessions/platforms/ios/simulator start <id>` and say it's ready. I expect any permission to be asked for now, and none later.
 - **If access is refused, it may only be that another session asked at the same moment:** the app then says no without asking me. Carry on with what doesn't need it and ask again in three minutes, up to three times. If it's still refused, or I refused it myself, tell me and the master. Never make another, or use one you weren't lent.
 - `sessions/platforms/ios/simulator run <id>` builds the app, installs it and opens it.
 - Never act on "booted", which means whichever simulator is running. Use your id.

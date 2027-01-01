@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Prints a role's instructions: every session's, then the role's, then the platform's.
+# They come from the latest main, because this checkout can be older than the rules.
 #   sessions/brief <role>
 set -euo pipefail
 kit=$(cd "$(dirname "$0")" && pwd)
@@ -29,12 +30,22 @@ case "$role" in
         ;;
 esac
 
-parts=("$kit/roles/all.md")
-case "$role" in master | triage) parts+=("$kit/roles/tracker.md") ;; esac
-parts+=("$kit/roles/$role.md")
-[[ -z "$platform" ]] || parts+=("$platform/all.md" "$platform/$role.md")
+parts=(roles/all.md)
+case "$role" in master | triage) parts+=(roles/tracker.md) ;; esac
+parts+=("roles/$role.md")
+[[ -z "$platform" ]] || parts+=("platforms/$PLATFORM/all.md" "platforms/$PLATFORM/$role.md")
 
 echo "You are the $role session for $NAME."
-for part in "${parts[@]}"; do
-    [[ ! -f "$part" ]] || { echo; cat "$part"; }
-done
+fetched=1
+GIT_TERMINAL_PROMPT=0 git fetch -q origin +refs/heads/main:refs/remotes/origin/main 2>/dev/null </dev/null || fetched=
+if git cat-file -e origin/main:sessions/roles/all.md 2>/dev/null; then
+    [[ -n "$fetched" ]] || echo "Main couldn't be fetched, so these are from the last copy of it here and may be out of date."
+    for part in "${parts[@]}"; do
+        ! git cat-file -e "origin/main:sessions/$part" 2>/dev/null || { echo; git show "origin/main:sessions/$part"; }
+    done
+else
+    echo "There's no copy of these on origin/main, so they're from this checkout."
+    for part in "${parts[@]}"; do
+        [[ ! -f "$kit/$part" ]] || { echo; cat "$kit/$part"; }
+    done
+fi
