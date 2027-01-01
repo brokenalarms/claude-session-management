@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds the app for a simulator, into build/.
-#   sessions/platforms/ios/build-app <xcodebuild destination>
+#   sessions/platforms/ios/build-app <xcodebuild destination> [build setting ...]
 # On failure it prints the errors and where the full log is.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 . ./project.conf
 
-[[ $# -eq 1 ]] || { echo "Usage: build-app <destination>" >&2; exit 2; }
+[[ $# -ge 1 ]] || { echo "Usage: build-app <destination> [build setting ...]" >&2; exit 2; }
 command -v xcodebuild >/dev/null || { echo "Needs Xcode: run this on a Mac." >&2; exit 1; }
 if [[ -f project.yml ]]; then
     command -v xcodegen >/dev/null || { echo "Install XcodeGen: brew install xcodegen" >&2; exit 1; }
@@ -15,7 +15,7 @@ fi
 
 log=$(mktemp "${TMPDIR:-/tmp}/ios-build.XXXXXX")
 if xcodebuild -project "$IOS_PROJECT" -scheme "$IOS_SCHEME" -configuration Debug \
-    -destination "$1" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build >"$log" 2>&1; then
+    -destination "$1" -derivedDataPath build "${@:2}" build >"$log" 2>&1; then
     rm -f "$log"
 else
     grep -E '(error|fatal):' "$log" | sort -u | head -40 >&2 || true

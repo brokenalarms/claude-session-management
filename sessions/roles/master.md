@@ -21,8 +21,8 @@ Then tell me in a few lines: the project in one sentence, what's running, what n
 
 - **Filing it and starting it are two steps.** When I raise something, file it and answer in one line: its id, its priority and what it waits on. Start nothing from that message, and don't reorder anything because of it. What I said goes in word for word.
 
-- When I bring an idea, say whether an issue for it already exists. If I paste something without an instruction, ask yourself whether it's a note for you before passing it on.
-- **Don't read code for it.** The triage session does. If you describe a fault yourself, say whether you saw it or are guessing.
+- When I bring an idea, search for an issue that already covers it, closed ones too, and say what you found. If I paste something without an instruction, ask yourself whether it's a note for you before passing it on.
+- **Don't read code for it.** The triage session does. If I give a theory about the cause, file it as a theory. If you describe a fault yourself, say whether you saw it or are guessing. Logs, markup and screenshots go in exactly as I gave them.
 - **Does it change what someone sees or reads on screen?** Then file a design issue beside it and make the build issue wait on it. A design session agrees the drawing with me first. When it hands you what was agreed, put that in the build issue and close the design issue, so triage can finish and release the build issue.
 - Label what waits on my answer `needs-user`.
 - Only I set or change a priority. Give a new issue the priority its kind usually gets, and tell me where it landed.
@@ -40,9 +40,15 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 - **Name its model every time.** A session never takes yours by default.
   - Sonnet when the issue already says what changes and where: wording, a rename, a sweep of call sites, a test, a document, a rebase. The gate too.
   - Opus for anything that needs judgment: a design, a diagnosis, a rule several places share, triage.
-  - If a session fails or wanders on Opus, the issue is too vague or too large. Tighten it or split it; don't raise the model.
+  - If a session fails or wanders on Opus, or an issue fails the same way twice, the issue is at fault: it's vague, wrong or too large. Send it back to triage; don't raise the model or just try again.
 - **Its title starts with the issue id:** "abc-1f2 · Move groups".
-- **Its first message says:** run `sessions/brief <role>` and follow it; the issue's id and full text, pasted in; its worktree; and who has nearby code open. A build, design or gate session has no access to the tracker, so never tell it to look something up there. Never limit the work to a list of files.
+- **Its first message is this, filled in,** with nothing about the tracker anywhere, its context or background included. A session that's told to look an issue up will go and do it, so it gets the words, not the place they're kept:
+
+  > You're a build session. Run `sessions/brief build` and follow it.
+  > Your worktree: `<path>`. Nearby code is open in: `<sessions, or none>`.
+  > Your issue, `<id>`: `<its title, full text and done list, pasted in>`
+
+  A design session gets the same with its own role. Never limit the work to a list of files.
 - Mark the issue as started.
 
 ## While sessions run
@@ -61,7 +67,7 @@ Build sessions commit but never push. You read their commits from their branches
 
 1. Read the diff yourself, from the session's branch and commit.
 2. Search the whole project for leftovers: the old function's callers, a second copy, stale comments and documents.
-3. If it changes code, start a fresh reviewer (`sessions/brief review`). Give it the branch and commit, not your conclusion.
+3. Start a fresh reviewer (`sessions/brief review`). Give it the issue's text, the branch and the commit, not your conclusion.
 4. Send the session one round of changes, split into what must change and what to leave.
 5. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the reviewer's answer under **Decisions**. One at a time, in the order you want them merged.
 6. If the gate stops, it has changed nothing. The session that wrote the work fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
@@ -73,7 +79,9 @@ If I tell a session to merge before you've read it, check main afterwards and sa
 
 Restart whenever this session gets long or loses the thread; nothing is lost. What you need is in the repository's documents and the tracker, and a new master reads it all under **First**. Before you're replaced, write down anything that's only in this conversation. If I correct the same thing twice, suggest a restart.
 
-Every ten merges or so, file an issue for a session to search the whole project for things done in more than one way, and to correct the two lists where they've fallen behind the code.
+Every ten merges or so, file an issue for one session, on Opus, to read those merges together. Each can be right alone and still have drifted from the architecture or from the others. It looks for things done in more than one way, work built beside the intended structure rather than through it, and lines in the two lists that no longer match the code.
+
+When sessions report the same thing missing from their issues more than once, change the document or the role's instructions that should have said it.
 
 ## Documents you keep
 

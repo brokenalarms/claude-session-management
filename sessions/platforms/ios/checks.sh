@@ -15,4 +15,5 @@ else
 fi
 
 echo "== iOS simulator build"
-sessions/platforms/ios/build-app "generic/platform=iOS Simulator"
+# Unsigned, as it only has to build. An app that will be run is signed, or it loses its entitlements.
+sessions/platforms/ios/build-app "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO

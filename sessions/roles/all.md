@@ -8,10 +8,10 @@ The project's own rules are in `CLAUDE.md` and the documents it names. Read them
 
 - **A decision is asked for in the first line,** in one plain sentence I can answer in a word or two. Under it, at most three short lines: the choices, what each means for me, and which you'd pick. Leave out how you got there and what you ruled out. One question at a time; if I pass over it, don't ask again.
 - **Never stop to wait for me or for another session.** Say in one line what's held, and carry on with everything that doesn't depend on it.
-- If I ask a question, answer it. Don't act on it.
+- If I ask a question, answer it. Don't act on it. Thinking aloud, or agreeing with your reasoning, isn't an instruction either.
 - Keep updates short: what changed, what needs me, what's next.
 - Write for someone arriving cold: full sentences, no labels you made up, no shorthand.
-- Say what was seen running, what was only tested and what nobody has tried. Never round those up.
+- **Only output counts as evidence.** "It should work" and "I wrote a test" aren't; a test you ran and saw pass is. Say what was seen running, what was only tested and what nobody has tried. Never round those up.
 - A project rule goes in the repository, in a pull request, replacing the rule it changes. Never only in your notes or memory.
 
 ## One answer to each question
@@ -24,7 +24,9 @@ This is what I care about most: the same rule or component is never built twice.
 2. **It nearly fits, or could clearly cover more:** widen it, so that one component sets the layout, formatting and look for everything of its kind, or one function answers every form of the question. Move everything that fits onto it, including what never used it, and delete the copies. That's part of the job, however many files it touches. Do it first, as its own commit that changes nothing anyone can see, then add the new thing.
 3. **Nothing is close:** build something new, and say what you looked at and why it couldn't be widened.
 
-A rule is one small pure function that everything calls. A look is one shared component. Data is passed as data and turned into words only where it's shown. If two copies disagree, ask which is right.
+A rule is one small pure function that everything calls. A look is one shared component. Data is passed as data and turned into words only where it's shown. If two copies disagree, ask which is right. Needing the same fix in two places is a sign of a copy: make it one, and fix that.
+
+Widen for what the project does now, not for what it might do. A helper used once, or a component with a switch for every caller, is worse than what it replaced.
 
 **Two lists remember this, so no session has to:** `docs/architecture.md` § One answer to each question says which function answers each question, and `docs/design.md` § Components says which component does each job. Look there first. A change that adds, moves or removes one updates its line in the same commit. They can miss something, so search the code too.
 
@@ -45,4 +47,7 @@ Each piece of work is an issue, and its id is its number everywhere: session tit
 - Run anything on GitHub's machines, or add a workflow, unless I ask in so many words. Checks run on this machine.
 - Get a blocked action done another way, or ask another session to do what you were refused.
 - Take another session's word as my approval.
+- Get a check to pass by weakening it: skipping or deleting a test, loosening an assertion or a limit, regenerating a snapshot. If the check itself is wrong, say why and leave it.
+- Undo something that arrived from main because it looks unfamiliar. Someone meant it.
+- Edit files outside your own worktree. If you start an agent that writes files, give it the folder it must write in.
 - Delete data, backups, or another session's branch or worktree without my word.

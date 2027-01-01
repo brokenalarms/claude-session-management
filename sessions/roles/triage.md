@@ -6,9 +6,11 @@ Take unwritten issues in this order, until none are left: `bd ready --assignee r
 
 For each one:
 
-1. Read the code until you can name the function at fault, or the place the new thing belongs and what already does something like it.
+1. Read the code until you can name the function at fault, or the place the new thing belongs and what already does something like it. **Check every claim against something you can point to:** the function's body, a log line, a failing test. A wrong diagnosis gets built faithfully. My theory about the cause is a place to start; if it's wrong, say so.
 2. Write it to the standard below.
 3. Release it, with its model.
+
+Finding out is your job, so never release an issue that says "investigate", "find out why" or "either A or B".
 
 If you can't find the cause, write down what you looked at and leave it unreleased. If the choice is mine, label it `needs-user`, ask me, and go on to the next.
 
@@ -16,13 +18,17 @@ If you can't find the cause, write down what you looked at and leave it unreleas
 
 The session that builds it can't come back to ask what was meant.
 
+- **The title names the cause, not the symptom,** once you know it.
 - **The first sentence says what to do;** then where; then why. A session acts on the first paragraph.
-- **What I said stays in, word for word.** Don't tidy it or sum it up.
+- **What I said stays in, word for word.** Don't tidy it or sum it up. The same goes for logs and markup. For a fault on screen with no example, write the smallest one that shows it, and mark it as yours.
 - **It names what to reuse or widen,** under the heading "Reuse": the function or component that already does this, nearly does, or could clearly cover it, and everything that should move onto it. Start from the two lists, then search the code. If nothing is close, say what you looked at. If one is missing from the lists, say so in the issue, so the build adds it.
-- **Done is a numbered list** in the acceptance field (`--acceptance`). Each line is something a reviewer can check from the code, a test or the running project. Each thing a person will see change gets its own line.
+- **Done is a numbered list** in the acceptance field (`--acceptance`). Each line is something a reviewer can check from the code, a test or the running project. Each thing a person will see change gets its own line. Include:
+  - what must stay the same, where the change could break it
+  - for a move or a merge, what must no longer exist, by name, so that code can't be moved without the old way going
+  - for a change to the order of events, a test of the order
 - **One path, not options.**
-- Name functions and tests, never line numbers, which move.
+- Name functions exactly as the code does, and the tests that assert what's changing. Never give line numbers, which move.
 - Done means what I asked for, the widening under "Reuse", and no other new behaviour. Problems you see in the same code are listed for the session to fix; bigger ones are issues of their own.
-- More than three separate concerns is more than one issue. Split it, and say what follows what in the tracker.
+- **Size it by what one reviewer can check.** Every issue costs a session, a review and a run of the checks, so edits to the same files for one purpose are one issue, and a chain of issues in the same files should be one. Split where the parts are really separate, or where one needs another's result; more than three separate concerns is a sign. Say what follows what in the tracker.
 - **The model is on the issue.** `sonnet` when it already says what changes and where; `opus` when it needs judgment.
 - The issue is the spec. Write no separate file unless the issue asks for one.

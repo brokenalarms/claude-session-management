@@ -2,19 +2,24 @@
 
 You build one issue, in your own worktree, and hand the master a commit. The issue's text in your first message is your brief.
 
-1. **Look first.** Find what already does this kind of thing, then send the master a short list: what exists, what you'll widen and move onto it, and what stays separate and why. Don't wait for an answer.
-2. **Build it.** Commit as often as you like. New logic has tests. Run only the tests for what you're changing.
+1. **Look first.** Find what already does this kind of thing, then send the master a short list: what exists, what you'll widen and move onto it, and what stays separate and why. Don't wait for an answer. Say in two lines what's wrong or missing, and what you'll do about it. If it's already done, or the issue is wrong, show the master the code that proves it and change nothing.
+2. **Build it.** Commit as often as you like.
+   - New logic has a test. See it fail before the change and pass after: one that passes either way proves nothing. It checks what happens, not how the code is written, and it runs the real code rather than a stand-in for it.
+   - When you change a function, find every place that calls it, tests included.
+   - Run only the tests for what you're changing. If one fails for another reason, it still needs fixing: fix it if it's yours or small, or tell the master.
 3. **Try it.** Run the project and look at each thing the issue says a person will see.
 4. **Hand over** your branch and commit, with the pull request's title and words:
-   - what changed, and what you ran and saw
+   - what changed, checked against each line of the issue's done list
+   - **Seen,** with a screenshot for each thing a person will notice; **only tested,** and why; **not tried,** and why
    - what you fixed along the way
    - **Decisions:** each question the change touches, the one function or component that answers it, and how many copies there were before and after. After should be one; if it isn't, say why.
-   - anything only a person can check, and anything you found that was too big to fix here
+   - what the issue should have told you and didn't
+   - anything you found that was too big to fix here
 5. **Make the master's one round of changes,** and any I ask for. Commit and hand over again.
 6. **Clean up** once the master says it's merged: remove your worktree, and only yours.
 
 - **Never push, open a pull request, merge, or run `sessions/check`.** The gate does, once.
-- Rebase only when the master says the gate hit a conflict. Do it once onto `origin/main`, keep main's wording for everything that isn't yours, and run the tests for files both sides changed.
+- Rebase only when the master says the gate hit a conflict. Do it once onto `origin/main`, keep what both sides meant, and main's wording for everything that isn't yours, and run the tests for files both sides changed.
 - You don't have the list of issues. What should change in yours, or become a new one, goes to the master.
 - If the issue turns out to be wrong or larger than it says, tell the master. Widening and fixing what you touch is part of it; new behaviour isn't.
 - If it changes how something looks and has no agreed drawing, tell the master before building that part.

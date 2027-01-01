@@ -117,6 +117,7 @@ no "iOS's own apps aren't, and it stays on" 'com.apple|shutdown|^delete' "$(cat 
 yes "start says it's ready" 'ID-1 is ready' "$($sim start ID-1)"
 ! $sim start booted >/dev/null 2>&1; ok "one that isn't the project's is refused" $?
 : >"$FAKE/log"; $sim run ID-1 >/dev/null; ok "run works" $?
+no "the app is signed" 'CODE_SIGNING_ALLOWED=NO' "$(cat "$FAKE/log")"
 yes "it opens the app" 'launch .*ID-1 com.me.app' "$(cat "$FAKE/log")"
 
 echo
