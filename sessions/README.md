@@ -24,7 +24,7 @@ Triage puts a model on each issue, and the master starts the session on it. Most
 
 ## How things stay in one place
 
-Two lists in the repository hold what the project already has: `docs/architecture.md` (which function answers each question) and `docs/design.md` (which component does each job). Triage names what to reuse in each issue, the master compares that with everything else in progress, and the reviewer sends back a second copy or an out-of-date list. Every ten merges or so, an audit looks at the whole project. None of it depends on one session's memory, so restart the master whenever it gets long.
+Two lists in the repository hold what the project already has: `docs/architecture.md` (which function answers each question) and `docs/design.md` (which component does each job). Triage names what to reuse in each issue, the master compares that with everything else in progress, the build session searches again before it starts, and the reviewer sends back a second copy or an out-of-date list. The gate merges nothing without the reviewer's answer. That's every issue, every time. On top of that, every ten merges or so, an audit looks for drift across the whole project. None of it depends on one session's memory, so restart the master whenever it gets long.
 
 ## Simulators (iOS only)
 

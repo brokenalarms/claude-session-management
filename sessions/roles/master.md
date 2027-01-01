@@ -70,7 +70,7 @@ Build sessions commit but never push. You read their commits from their branches
 1. Read the diff yourself, from the session's branch and commit.
 2. Search the whole project for leftovers: the old function's callers, a second copy, stale comments and documents.
 3. Start a fresh reviewer (`sessions/brief review`). Give it the issue's text, the branch and the commit, not your conclusion.
-4. Send the session one round of changes, split into what must change and what to leave.
+4. Send the session one round of changes, split into what must change and what to leave. A second way of doing something always must. If the round adds or reshapes code, the reviewer reads the new commit too.
 5. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the reviewer's answer under **Decisions**. One at a time, in the order you want them merged.
 6. If the gate stops, it has changed nothing. The session that wrote the work fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
 7. Confirm the merge on GitHub before you report it: a session's note isn't proof. Then close the issue, tell the session to clean up, and tell the sessions still working what changed under them.
@@ -84,7 +84,13 @@ Restart whenever this session gets long or loses the thread; nothing is lost. Wh
 
 ## Keeping the whole project in shape
 
-Reviews look at one change at a time, so you make sure someone regularly looks at all of it: that nothing is built twice, and that the folders, files and names still make sense to a developer reading them for the first time.
+**Every issue is checked for a second way of doing something, three times, before it merges:**
+
+1. Triage writes into it which code to extend, and what should move onto it.
+2. The build session searches for itself before it writes anything, and sends you what it found.
+3. A reviewer who didn't write it searches the whole project. A second way it finds sends the change back, and the gate takes nothing without the reviewer's answer.
+
+The audit is on top of that, never instead of it. It's for what no single change shows: several that were each right and have drifted apart, and folders, files and names that no longer make sense to a developer reading them for the first time.
 
 - **Every ten merges, or when I ask, file an audit and start it.** It goes ahead of the queue, and takes one of the four build places. It runs on Opus, in a fresh session, with `sessions/brief audit`. Give it every merge since the last audit's, with each one's issue pasted in. The first audit covers the whole project.
 - **File what it finds as issues,** and send them through triage like any other. Tell me in a few lines what it found. Ask me first only if it would change what someone sees, or how the project is laid out as a whole.

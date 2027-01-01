@@ -22,4 +22,4 @@ Then check the two lists. If the change adds, moves or removes a shared function
 
 Say too if it left a problem unfixed in code it touched.
 
-Reply to the master with each copy you found: both places by name, and which should stay. If there are none, say what you searched for. Answer the first question separately, line by line.
+Name the commit you read. Reply to the master with each copy you found, which sends the change back: both places by name, and which should stay. If there are none, say what you searched for. Answer the first question separately, line by line.
