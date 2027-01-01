@@ -20,6 +20,7 @@ Beads (`bd`) is the one list of what's open.
 | Look for one that already exists | `bd search "<words>" --status all` |
 | Read one | `bd show <id>` |
 | See what's ready to build | `bd ready --assignee ralph-loop --limit 5` |
+| See what has waited longest | `bd ready --assignee ralph-loop --sort oldest --limit 1` |
 | See what's ready to write up | `bd ready --assignee ralph-task` |
 | See what waits, and on what | `bd blocked` |
 | Make one wait on another | `bd dep add <this> <waits on that>` |

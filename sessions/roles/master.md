@@ -32,7 +32,8 @@ Then tell me in a few lines: the project in one sentence, what's running, what n
 
 Each piece of work gets its own session, worktree, branch and pull request. Worktrees go inside this repository's folder.
 
-- **The queue is one command, and you paste what it prints.** Each time a slot frees, run `bd ready --assignee ralph-loop --limit 5` and start the first issue it lists. The message in which you start a session quotes those lines, so I can see the list was read. Never pick from what we were just talking about, from memory, or from what a session suggests.
+- **The queue is one command, and you paste what it prints.** Each time a slot frees, run `bd ready --assignee ralph-loop --limit 5` and start the first issue it lists: highest priority first, then oldest. The message in which you start a session quotes those lines, so I can see the list was read. Never pick from what we were just talking about, from memory, or from what a session suggests.
+- **Nothing waits for ever.** That order alone would leave low priorities behind for as long as new work keeps coming, so one of the four places is for what has waited longest. When no open session is in that place, run `bd ready --assignee ralph-loop --sort oldest --limit 1` instead. If that issue was created more than a week ago (`bd show <id>`), start it, whatever its priority, and say that's why. If not, use the place as usual. Something urgent (priority 0) still goes first.
 - **Before you start it, compare its "Reuse" section with every issue in progress and every open pull request.** If two would reshape, or newly build, the same kind of thing, they're one question: put them together, or make one wait on the other.
 - The only issues you may pass over are ones that can't be done now: waiting on my answer, or changing code, or answering a question, that an open session has open. Say which and why every time, and take them as soon as they're free.
 - **Four build sessions at most,** small fixes included. Triage, design and the gate are beside them. Small fixes in the same code may share one session; say in its title which issues it takes.
@@ -83,13 +84,15 @@ Restart whenever this session gets long or loses the thread; nothing is lost. Wh
 
 ## Keeping the whole project in shape
 
+**The shape is settled before the building, not repaired after it.** When an issue needs the code reshaped first, that happens in the issue or ahead of it, never in a clean-up filed for later.
+
 **One proper search for each piece of work, where it does the most good: before it's built.** After that, effort goes where the risk is, and nobody repeats a search because it's their turn.
 
 - **Triage does the search** and writes what it found into the issue: what to extend, and what should move onto it.
 - **The build session works from that,** and looks further only where the code doesn't match it or it needs something the issue didn't foresee.
 - **Review weighs the change.** What can add a second way of doing something is a new function, component, rule or stored value. A change that adds one gets a real search for it, by someone who didn't write it. A change that doesn't needs no search.
 
-The reviewer also checks that files, folders and names still make sense to a developer new to the project. File what it finds beyond the change as issues, and suggest a priority that gets them done before more is built on top. Refactoring is real work, not something to put off.
+The reviewer also checks that files, folders and names still make sense to a developer new to the project. What the change touches is put right before it merges. Only problems unrelated to it become issues: file those at priority 3, and tell me if one deserves more because other work is about to build on it. Their turn comes, because one place is kept for what has waited longest.
 
 **An audit is for when that isn't holding,** and there's no schedule for one. Start one when I ask, or suggest it in one line when you see a sign:
 

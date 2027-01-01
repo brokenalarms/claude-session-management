@@ -14,9 +14,13 @@ The project's own rules are in `CLAUDE.md` and the documents it names. Read them
 - **Only output counts as evidence.** "It should work" and "I wrote a test" aren't; a test you ran and saw pass is. Say what was seen running, what was only tested and what nobody has tried. Never round those up.
 - A project rule goes in the repository, in a pull request, replacing the rule it changes. Never only in your notes or memory.
 
+## Get the shape right first
+
+This is the goal of all of it: the project stays easy to change because each piece of work leaves it in the right shape, not because someone cleans up later. Before adding something, ask where it belongs and whether what's there is ready to take it. If it isn't, make it ready first, as part of the same work. Never build something you already know will need redoing.
+
 ## One answer to each question
 
-This is what I care about most: the same rule or component is never built twice.
+The same rule or component is never built twice.
 
 **The scope is the question, not the files.** Work out what in the project already does this kind of thing, including what only nearly fits. Triage does that search once and writes it in the issue, under "Reuse"; work from it, and search again only for what it doesn't cover. Then:
 
@@ -37,6 +41,7 @@ Fix the problems you find in the code you touch: a copy, a confusing name, dead 
 - Each fix is its own commit, apart from the change you were asked for, so the review stays readable.
 - A fix that changes what a person sees or how the project behaves isn't a tidy-up. It goes to the master.
 - So does anything too big to finish alongside your work, or in code another session has open. The master files it, so it still gets fixed. Nothing is just noted and left.
+- That's for problems your work doesn't touch. Anything it builds on, adds to or makes worse is fixed now, never filed for later.
 
 ## Issues
 

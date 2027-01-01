@@ -24,7 +24,7 @@ Say too if it left a problem unfixed in code it touched.
 
 ## 3. Would a developer new to the project find it?
 
-Look at where the change put things: each file in the folder you'd look in, named for what it holds, with one job; one name for one thing, the same as elsewhere; nothing dead or half-moved. What the change got wrong goes back. What was already wrong around it, you report for an issue of its own.
+Look at where the change put things: each file in the folder you'd look in, named for what it holds, with one job; one name for one thing, the same as elsewhere; nothing dead or half-moved. What the change got wrong goes back. So does a problem that was there before and that the change builds on or makes worse. What's unrelated, you report for an issue of its own.
 
 ## What to send
 
