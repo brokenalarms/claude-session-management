@@ -16,7 +16,8 @@ Until the user says in so many words that this is live, assume it isn't, and any
 
 ## Rules
 
-- One answer to each question, and one component for each job. Find what already does it, including what nearly fits, before building. `docs/architecture.md` lists them.
+- One answer to each question, and one component for each job. Find what already does it, including what nearly fits, before building. If it could clearly cover more, widen it, move everything that fits onto it and delete the copies. `docs/architecture.md` and `docs/design.md` list them.
+- Leave code better than you found it: fix the problems in what you touch, each as its own commit.
 - Rules are small pure functions with tests. Data stays data, and becomes words only where it's shown.
 - Colours, fonts, sizes and spacing come from one place.
 - Copy is plain and short.

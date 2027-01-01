@@ -18,11 +18,11 @@ The session that builds it can't come back to ask what was meant.
 
 - **The first sentence says what to do;** then where; then why. A session acts on the first paragraph.
 - **What I said stays in, word for word.** Don't tidy it or sum it up.
-- **It names what to reuse,** under the heading "Reuse": the function or component that already does this, or nearly does, and what should be reshaped or combined. Start from the two lists, then search the code. If nothing is close, say what you looked at. If one is missing from the lists, say so in the issue, so the build adds it.
+- **It names what to reuse or widen,** under the heading "Reuse": the function or component that already does this, nearly does, or could clearly cover it, and everything that should move onto it. Start from the two lists, then search the code. If nothing is close, say what you looked at. If one is missing from the lists, say so in the issue, so the build adds it.
 - **Done is a numbered list** in the acceptance field (`--acceptance`). Each line is something a reviewer can check from the code, a test or the running project. Each thing a person will see change gets its own line.
 - **One path, not options.**
 - Name functions and tests, never line numbers, which move.
-- Done means what I asked for and no more. Anything "while we're there" is another issue.
+- Done means what I asked for, the widening under "Reuse", and no other new behaviour. Problems you see in the same code are listed for the session to fix; bigger ones are issues of their own.
 - More than three separate concerns is more than one issue. Split it, and say what follows what in the tracker.
 - **The model is on the issue.** `sonnet` when it already says what changes and where; `opus` when it needs judgment.
 - The issue is the spec. Write no separate file unless the issue asks for one.

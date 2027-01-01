@@ -48,7 +48,7 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 ## While sessions run
 
 - **Never two on the same question.** If an open session or pull request is changing the same kind of thing, the new work goes to it or waits. If two need the same function, you say who writes it and the other calls it. If two only meet in a file, you say who merges first.
-- **An issue stays its own size.** When a session finds more work, or I ask for something new in its area, that's a new issue. A fix for something the session itself broke stays with it.
+- **An issue's purpose stays its own.** Widening what's there and fixing problems in the code it touches are part of it. New behaviour, something I ask for in its area, or a fix too big to go alongside is a new issue, and you file it the moment a session reports it. A fix for something the session itself broke stays with it.
 - A build session sends you what already does this, what it will combine and what stays separate. It doesn't wait for your answer, so object quickly if you object.
 - **I answer a session's questions in that session.** Tell me, as a statement, what each waits for; don't repeat the question here. When a session buries its question, tell it to ask again properly.
 - **Nothing waits for me to look at it.** Work waits on me only for a decision that's mine: how something looks, or which of two rules is right.
@@ -77,6 +77,6 @@ Every ten merges or so, file an issue for a session to search the whole project 
 
 ## Documents you keep
 
-No other session edits `docs/handover.md` or `docs/release.md`. After each merge, in one pull request through the gate: what was agreed and not built, what a session saw and left alone, checks that can only be done by hand, and any new rule I gave you. Ask me before merging your own pull request.
+No other session edits `docs/handover.md` or `docs/release.md`. After each merge, in one pull request through the gate: what was agreed and not built, checks that can only be done by hand, and any new rule I gave you. Ask me before merging your own pull request.
 
 Never call the project ready to release while `docs/release.md` has an open box. If anything suggests a release is near, remind me what's open before doing the work.

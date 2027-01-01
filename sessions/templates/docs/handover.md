@@ -6,6 +6,4 @@ What the list of issues can't hold. The master keeps it.
 
 ## Agreed and not built
 
-## Seen and left alone
-
 ## To check by hand, once, before release
