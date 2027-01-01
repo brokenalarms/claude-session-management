@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Prints a role's instructions: every session's, then the role's, then the platform's.
+#   sessions/brief <role>
+set -euo pipefail
+kit=$(cd "$(dirname "$0")" && pwd)
+cd "$kit/.."
+
+role=${1:-}
+case "$role" in
+    master | triage | design | build | review | gate) ;;
+    *) echo "Usage: sessions/brief master | triage | design | build | review | gate" >&2; exit 2 ;;
+esac
+[[ -f project.conf ]] || { echo "This project isn't set up. See sessions/README.md." >&2; exit 1; }
+. ./project.conf
+platform=
+if [[ "$PLATFORM" != none ]]; then
+    platform="$kit/platforms/$PLATFORM"
+    [[ -d "$platform" ]] || { echo "project.conf: there's no platform \"$PLATFORM\" in sessions/platforms." >&2; exit 1; }
+fi
+
+# These work in a worktree of their own. Noting the role there is what sessions/guard reads.
+# A reviewer isn't noted: the master may run it in its own checkout.
+case "$role" in
+    build | design | gate)
+        here=$(cd "$(git rev-parse --git-dir)" && pwd)
+        [[ "$here" != "$(cd "$(git rev-parse --git-common-dir)" && pwd)" ]] \
+            || { echo "A $role session needs its own worktree, and this is the main checkout." >&2; exit 1; }
+        echo "$role" >"$here/session-role"
+        ;;
+esac
+
+parts=("$kit/roles/all.md")
+case "$role" in master | triage) parts+=("$kit/roles/tracker.md") ;; esac
+parts+=("$kit/roles/$role.md")
+[[ -z "$platform" ]] || parts+=("$platform/all.md" "$platform/$role.md")
+
+echo "You are the $role session for $NAME."
+for part in "${parts[@]}"; do
+    [[ ! -f "$part" ]] || { echo; cat "$part"; }
+done

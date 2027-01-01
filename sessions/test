@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Tests the kit: sets up throwaway projects and runs each script in them. Needs git and bd.
+# The simulator's tests use a stand-in for Apple's tools, so they prove the order of the
+# commands and who gets which simulator, not that Xcode accepts them.
+set -uo pipefail
+kit=$(cd "$(dirname "$0")" && pwd)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/session-kit.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com
+failed=0
+ok() { if [[ "$2" -eq 0 ]]; then echo "ok    $1"; else echo "FAIL  $1"; failed=1; fi; }
+has() { grep -qiE -- "$1" <<<"$2"; }
+yes() { has "$2" "$3"; ok "$1" $?; }
+no() { ! has "$2" "$3"; ok "$1" $?; }
+project() { mkdir "$tmp/$1"; cd "$tmp/$1" || exit 1; git init -q -b main; cp -R "$kit" sessions; }
+
+echo "== A project with no platform"
+project plain
+echo '<!-- session-kit: x -->' >README.md
+echo mine >AGENTS.md
+out=$(sessions/setup "Plain Thing" 2>&1); ok "setup works" $?
+yes "setup lists a file it left alone" 'AGENTS.md' "$out"
+[[ "$(cat AGENTS.md)" == mine ]]; ok "and didn't change it" $?
+grep -q '^# Plain Thing' README.md; ok "the kit's README gives way" $?
+! grep -rq '@NAME@' README.md CLAUDE.md docs; ok "the name is filled in everywhere" $?
+! sessions/setup Again >/dev/null 2>&1; ok "setup refuses to run twice" $?
+apple='ios|iphone|simulator|xcode|swift'
+no "nothing outside sessions/ mentions iOS" "$apple" "$(cat project.conf checks.sh CLAUDE.md README.md .gitignore docs/*)"
+no "CLAUDE.md doesn't teach Beads" 'beads|\bbd\b' "$(cat CLAUDE.md)"
+git add -A; git commit -qm setup; git update-ref refs/remotes/origin/main HEAD
+git worktree add -q -b work "$tmp/plain-work"
+for role in master triage design build review gate; do
+    cd "$tmp/plain-work" || exit 1
+    case $role in master | triage) cd "$tmp/plain" || exit 1 ;; esac
+    out=$(sessions/brief $role 2>&1); ok "$role: brief prints" $?
+    no "$role: no iOS" "$apple" "$out"
+    case $role in
+        master | triage) yes "$role: has the tracker" 'bd create' "$out" ;;
+        *) no "$role: isn't told about the tracker" 'beads|bd |ralph' "$out" ;;
+    esac
+done
+! sessions/brief nobody >/dev/null 2>&1; ok "an unknown role is refused" $?
+! (cd "$tmp/plain" && sessions/brief build) >/dev/null 2>&1; ok "build is refused in the main checkout" $?
+
+echo "== The guard"
+guard() { (cd "$1" && printf '{"tool_input":{"command":"%s"}}' "$2" | CLAUDE_PROJECT_DIR="$1" sessions/guard 2>/dev/null); }
+cd "$tmp/plain-work" && sessions/brief build >/dev/null
+for command in 'bd ready' 'cd x && bd close a-1' 'echo hi\nbd list' '/usr/local/bin/bd list'; do
+    guard "$tmp/plain-work" "$command"; [[ $? -eq 2 ]]; ok "build can't run: $command" $?
+done
+for command in 'git status' 'ls abd bd.txt' 'cat .beads/x'; do guard "$tmp/plain-work" "$command"; ok "build can run: $command" $?; done
+guard "$tmp/plain" 'bd ready'; ok "the master can run bd" $?
+
+echo "== Checks"
+cd "$tmp/plain-work" || exit 1
+echo x >>docs/design.md; git commit -qam docs
+out=$(sessions/check); ok "documents alone pass" $?
+yes "and say nothing ran" 'no checks run' "$out"
+echo x >code.py; git add -A; git commit -qm code
+out=$(sessions/check); [[ $? -ne 0 ]]; ok "code fails until checks.sh is filled in" $?
+no "and doesn't claim a pass" 'All checks passed' "$out"
+printf '#!/bin/sh\necho "saw $CHANGED_FILES"\n' >checks.sh; git commit -qam checks
+out=$(sessions/check); ok "code passes with checks" $?
+yes "checks.sh is told what changed" 'code.py' "$out"
+yes "the last line says so" '^All checks passed\.$' "$out"
+echo y >>code.py
+! sessions/check >/dev/null; ok "uncommitted changes are refused" $?
+
+echo "== An iOS project"
+project phone
+! sessions/setup "My App" --platform ios >/dev/null 2>&1; ok "setup asks for the scheme" $?
+[[ ! -e project.conf && ! -e .beads ]]; ok "and wrote nothing" $?
+sessions/setup "My App" --platform ios --scheme MyApp >/dev/null 2>&1; ok "setup works" $?
+yes "project.conf has the scheme" 'IOS_SCHEME=MyApp' "$(cat project.conf)"
+yes "checks.sh builds for iOS" 'build-app' "$(cat checks.sh)"
+git add -A; git commit -qm setup; git worktree add -q -b work "$tmp/phone-work"
+yes "the master is told about simulators" 'simulator take' "$(sessions/brief master)"
+yes "so is a build session" 'simulator start' "$(cd "$tmp/phone-work" && sessions/brief build)"
+no "the gate isn't" 'simulator' "$(cd "$tmp/phone-work" && sessions/brief gate)"
+
+mkdir "$tmp/bin"; export FAKE="$tmp/fake"; mkdir "$FAKE"; : >"$FAKE/log"; : >"$FAKE/devices"
+cat >"$tmp/bin/xcrun" <<'X'
+#!/usr/bin/env bash
+shift; echo "$*" >>"$FAKE/log"
+case "$1" in
+    list) python3 -c 'import json, sys
+print(json.dumps({"devices": {"iOS": [dict(zip(("udid", "name"), l.rstrip("\n").split(" ", 1))) for l in open(sys.argv[1])]}}))' "$FAKE/devices" ;;
+    create) id="ID-$(($(wc -l <"$FAKE/devices") + 1))"; echo "$id $2" >>"$FAKE/devices"; echo "$id" ;;
+    listapps) echo '{"com.me.app":{"ApplicationType":"User"},"com.apple.x":{"ApplicationType":"System"}}' ;;
+esac
+X
+cat >"$tmp/bin/plutil" <<'X'
+#!/bin/sh
+case "$1" in -convert) cat ;; -extract) echo com.me.app ;; esac
+X
+cat >"$tmp/bin/xcodebuild" <<'X'
+#!/bin/sh
+echo "xcodebuild $*" >>"$FAKE/log"; mkdir -p build/Build/Products/Debug-iphonesimulator/MyApp.app
+X
+printf '#!/bin/sh\n' >"$tmp/bin/open"
+chmod +x "$tmp/bin/"*; export PATH="$tmp/bin:$PATH"
+sim=sessions/platforms/ios/simulator
+! $sim take a-0 >/dev/null 2>&1; ok "nothing to lend before the pool is made" $?
+$sim pool >/dev/null; $sim pool >/dev/null
+[[ $(grep -c '^create' "$FAKE/log") -eq 4 ]]; ok "the pool is four, and made once" $?
+[[ "$($sim take a-1)" == ID-1 && "$($sim take a-1)" == ID-1 ]]; ok "an issue keeps its simulator" $?
+[[ "$(cd "$tmp/phone-work" && $sim take a-2)" == ID-2 ]]; ok "another worktree gets a different one" $?
+$sim take a-3 >/dev/null; $sim take a-4 >/dev/null
+! $sim take a-5 >/dev/null 2>&1; ok "a fifth waits" $?
+yes "list shows who has which" '^ID-2  My App 2  a-2$' "$($sim list)"
+: >"$FAKE/log"; $sim give-back a-2 >/dev/null; ok "one is given back" $?
+yes "its app is deleted" 'uninstall ID-2 com.me.app' "$(cat "$FAKE/log")"
+no "iOS's own apps aren't, and it stays on" 'com.apple|shutdown|^delete' "$(cat "$FAKE/log")"
+[[ "$($sim take a-5)" == ID-2 ]]; ok "the next issue gets the same one" $?
+: >"$FAKE/log"; $sim give-back a-5 --erase >/dev/null
+[[ "$(grep -v '^list' "$FAKE/log" | cut -d' ' -f1 | tr '\n' ' ')" == 'shutdown erase bootstatus ' ]]; ok "erasing starts it again" $?
+yes "start says it's ready" 'ID-1 is ready' "$($sim start ID-1)"
+! $sim start booted >/dev/null 2>&1; ok "one that isn't the project's is refused" $?
+: >"$FAKE/log"; $sim run ID-1 >/dev/null; ok "run works" $?
+yes "it opens the app" 'launch .*ID-1 com.me.app' "$(cat "$FAKE/log")"
+
+echo
+[[ $failed -eq 0 ]] && echo "All passed." || { echo "Some failed."; exit 1; }

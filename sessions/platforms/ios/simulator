@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# The simulators this project's sessions share (Mac only).
+#   simulator pool                         makes any that are missing, and starts them all
+#   simulator list                         each one's id, and the issue it's lent to
+#   simulator take <issue>                 lends a free one and prints its id
+#   simulator give-back <issue> [--erase]  deletes its apps (or wipes it) and frees it
+#   simulator start <id>                   starts it if it's off, and says when it's ready
+#   simulator run <id>                     starts it, then builds, installs and opens the app
+# They stay on between issues, so the next session doesn't wait for one to start.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+. ./project.conf
+
+usage() { sed -n '3,8s/^# *//p' sessions/platforms/ios/simulator >&2; exit 2; }
+verb=${1:-}
+case "$verb" in
+    pool | list) [[ $# -eq 1 ]] || usage ;;
+    take) [[ $# -eq 2 && "$2" =~ ^[A-Za-z0-9._-]+$ ]] || usage ;;
+    give-back) [[ "${2:-}" =~ ^[A-Za-z0-9._-]+$ && ( $# -eq 2 || ( $# -eq 3 && "$3" == --erase ) ) ]] || usage ;;
+    start | run) [[ $# -eq 2 && -n "$2" ]] || usage ;;
+    *) usage ;;
+esac
+# Starts it if it's off, and waits until it's up.
+boot() { xcrun simctl bootstatus "$1" -b >/dev/null </dev/null; }
+
+command -v xcrun >/dev/null || { echo "Needs Xcode's simctl: run this on a Mac." >&2; exit 1; }
+
+# The pool is the simulators named "<project> 1" to "<project> N": "<id> <name>", one to a line.
+pool() {
+    xcrun simctl list devices available -j | python3 -c '
+import json, sys
+names = [f"{sys.argv[1]} {n}" for n in range(1, int(sys.argv[2]) + 1)]
+found = {d["name"]: d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds}
+for name in names:
+    print(found.get(name, "missing"), name)' "$NAME" "$IOS_SIMULATORS"
+}
+
+# Who has which: one folder for each simulator lent, holding the issue. Every worktree sees it,
+# and making a folder can't succeed twice, so one is never lent to two sessions.
+loans="$(cd "$(git rev-parse --git-common-dir)" && pwd)/simulators"
+mkdir -p "$loans"
+borrower() { cat "$loans/$1/issue" 2>/dev/null || true; }
+lent_to() {
+    local file
+    for file in "$loans"/*/issue; do
+        [[ -f "$file" && "$(cat "$file")" == "$1" ]] && basename "$(dirname "$file")"
+    done
+    return 0
+}
+
+case "$verb" in
+    pool)
+        pool | while read -r id name; do
+            [[ "$id" != missing ]] || id=$(xcrun simctl create "$name" "$IOS_DEVICE" </dev/null)
+            boot "$id"
+            echo "$id  $name"
+        done
+        ;;
+    list)
+        pool | while read -r id name; do
+            who=$(borrower "$id")
+            echo "$id  $name  ${who:-free}"
+        done
+        ;;
+    take)
+        mine=$(lent_to "$2")
+        [[ -z "$mine" ]] || { echo "$mine"; exit 0; }
+        ids=$(pool | awk '$1 != "missing" { print $1 }')
+        [[ -n "$ids" ]] || { echo "There are no simulators yet. Run: simulator pool" >&2; exit 1; }
+        for id in $ids; do
+            if mkdir "$loans/$id" 2>/dev/null; then
+                echo "$2" >"$loans/$id/issue"
+                echo "$id"
+                exit 0
+            fi
+        done
+        echo "None is free. See: simulator list" >&2
+        exit 1
+        ;;
+    give-back)
+        id=$(lent_to "$2")
+        [[ -n "$id" ]] || { echo "$2 has no simulator." >&2; exit 1; }
+        if [[ "${3:-}" == --erase ]]; then
+            xcrun simctl shutdown "$id" 2>/dev/null || true   # fails if it's already off
+            xcrun simctl erase "$id"
+            boot "$id"
+        else
+            boot "$id"   # apps can only be deleted while it's on
+            apps=$(xcrun simctl listapps "$id" | plutil -convert json -o - - | python3 -c '
+import json, sys
+for bundle, app in json.load(sys.stdin).items():
+    if app.get("ApplicationType") == "User":
+        print(bundle)')
+            for app in $apps; do xcrun simctl uninstall "$id" "$app"; done
+        fi
+        rm -r "${loans:?}/$id"   # last, so one that couldn't be cleaned stays lent
+        echo "$id is free."
+        ;;
+    start | run)
+        pool | awk '{ print $1 }' | grep -qxF -- "$2" \
+            || { echo "\"$2\" isn't one of this project's simulators. See: simulator list" >&2; exit 2; }
+        boot "$2"
+        [[ "$verb" == run ]] || { echo "$2 is ready."; exit 0; }
+        open -a Simulator --args -CurrentDeviceUDID "$2"
+        sessions/platforms/ios/build-app "id=$2"
+        app=
+        for found in build/Build/Products/Debug-iphonesimulator/*.app; do
+            case "$found" in *-Runner.app) ;; *) app=$found; break ;; esac
+        done
+        [[ -d "$app" ]] || { echo "The build made no app." >&2; exit 1; }
+        xcrun simctl install "$2" "$app"
+        xcrun simctl launch --terminate-running-process "$2" \
+            "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")"
+        ;;
+esac

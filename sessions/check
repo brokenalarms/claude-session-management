@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# The project's checks, for what this branch changes since it left main. The gate runs it
+# once, before it pushes.
+#   sessions/check          the checked-out commit against origin/main
+#   sessions/check <base>   against another branch or commit
+#   sessions/check --all    everything, whatever changed
+# Runs checks.sh, unless only documents changed (DOCUMENTS in project.conf). If what changed
+# can't be worked out, everything runs.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+. ./project.conf
+unset CHANGED_FILES
+
+if [[ "${1:-}" != --all ]]; then
+    [[ -z "$(git status --porcelain --untracked-files=no)" ]] \
+        || { echo "There are changes that aren't committed, so this wouldn't check the commit."; exit 1; }
+    # A renamed file counts under both names. -z gives names as they are, never quoted.
+    if fork=$(git merge-base HEAD "${1:-origin/main}" 2>/dev/null) &&
+        changed=$(git diff -z --name-only --no-renames "$fork" HEAD | tr '\0' '\n'); then
+        export CHANGED_FILES="$changed"
+        code=
+        while IFS= read -r file; do
+            [[ -n "$file" ]] || continue
+            case " $DOCUMENTS " in *" ${file##*.} "*) ;; *) code=1 ;; esac
+        done <<<"$changed"
+        [[ -n "$code" ]] || { echo "Nothing a check covers changed: no checks run."; exit 0; }
+    fi
+fi
+
+./checks.sh || { echo "A check failed."; exit 1; }
+echo "All checks passed."

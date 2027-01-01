@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# A Claude Code hook, run before each shell command: stops a build, design or gate session from
+# running Beads. It guards against a slip, not against someone trying to get round it.
+# The role is what sessions/brief noted in the worktree; with none noted, nothing is stopped.
+set -uo pipefail
+input=$(cat)
+role=
+for folder in "$PWD" "${CLAUDE_PROJECT_DIR:-$PWD}"; do
+    dir=$(cd "$folder" 2>/dev/null && cd "$(git rev-parse --git-dir 2>/dev/null)" 2>/dev/null && pwd) || continue
+    [[ ! -f "$dir/session-role" ]] || { role=$(cat "$dir/session-role"); break; }
+done
+[[ -n "$role" ]] || exit 0
+
+# The command arrives as JSON, where a line break is \n.
+if printf '%s' "$input" | sed 's/\\[nt]/ /g' | grep -qE '(^|[^[:alnum:]_.-])bd([^[:alnum:]_./-]|$)'; then
+    echo "The issue list isn't yours to read or change in a $role session. Tell the master what you need or what should change." >&2
+    exit 2
+fi

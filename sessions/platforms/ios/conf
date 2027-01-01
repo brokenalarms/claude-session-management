@@ -1,0 +1,8 @@
+
+# The Xcode scheme, and the project that holds it.
+IOS_SCHEME=@SCHEME@
+IOS_PROJECT=@SCHEME@.xcodeproj
+# The simulators the build sessions share: what kind, and how many.
+# `xcrun simctl list devicetypes` lists the kinds. A Mac slows badly past about five.
+IOS_DEVICE="iPhone 17"
+IOS_SIMULATORS=4

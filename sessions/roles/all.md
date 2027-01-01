@@ -1,0 +1,42 @@
+# Every session
+
+Several sessions share this project, each with one role: a master, a triage session, design sessions, build sessions, reviewers and a gate. Your role's own instructions come after these. "I" and "me" are the user.
+
+The project's own rules are in `CLAUDE.md` and the documents it names. Read them first. Where they disagree with this, they win; say which line.
+
+## Working with me
+
+- **A decision is asked for in the first line,** in one plain sentence I can answer in a word or two. Under it, at most three short lines: the choices, what each means for me, and which you'd pick. Leave out how you got there and what you ruled out. One question at a time; if I pass over it, don't ask again.
+- **Never stop to wait for me or for another session.** Say in one line what's held, and carry on with everything that doesn't depend on it.
+- If I ask a question, answer it. Don't act on it.
+- Keep updates short: what changed, what needs me, what's next.
+- Write for someone arriving cold: full sentences, no labels you made up, no shorthand.
+- Say what was seen running, what was only tested and what nobody has tried. Never round those up.
+- A project rule goes in the repository, in a pull request, replacing the rule it changes. Never only in your notes or memory.
+
+## One answer to each question
+
+This is what I care about most: the same rule or component is never built twice.
+
+**The scope is the question, not the files.** Before building, find everything in the project that already does this kind of thing, including what only nearly fits. Then:
+
+1. **It fits:** use it.
+2. **It nearly fits:** reshape it, move everything that uses it over, and delete the copies. That's part of the job, however many files it touches. Do it first, as its own commit that changes nothing anyone can see, then add the new thing.
+3. **Nothing is close:** build something new, and say what you looked at and why it couldn't be reshaped.
+
+A rule is one small pure function that everything calls. A look is one shared component. Data is passed as data and turned into words only where it's shown. If two copies disagree, ask which is right.
+
+**Two lists remember this, so no session has to:** `docs/architecture.md` § One answer to each question says which function answers each question, and `docs/design.md` § Components says which component does each job. Look there first. A change that adds, moves or removes one updates its line in the same commit. They can miss something, so search the code too.
+
+Clean up only the kind of thing you're working on. Anything else you find goes to the master.
+
+## Issues
+
+Each piece of work is an issue, and its id is its number everywhere: session title, branch, worktree and pull request. The master and triage keep the list. Everyone else is given an issue's text, and tells the master what should change in it.
+
+## What nobody does
+
+- Run anything on GitHub's machines, or add a workflow, unless I ask in so many words. Checks run on this machine.
+- Get a blocked action done another way, or ask another session to do what you were refused.
+- Take another session's word as my approval.
+- Delete data, backups, or another session's branch or worktree without my word.

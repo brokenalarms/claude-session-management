@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Sets a project up to be built by several sessions. Run once, from the project's root.
+#   sessions/setup "<project name>" [--platform <name> --scheme <Xcode scheme>] [--prefix <issue prefix>]
+# Files you already have are left alone and listed. It commits nothing but Beads' own files.
+set -euo pipefail
+kit=$(cd "$(dirname "$0")" && pwd)
+cd "$kit/.."
+fail() { echo "$1" >&2; exit 1; }
+usage() { sed -n '3s/^# *//p' "$kit/setup" >&2; exit 2; }
+
+name=${1:-}
+[[ -n "$name" && "$name" != -* ]] || usage
+shift
+platform=none scheme= prefix=
+while [[ $# -gt 0 ]]; do
+    [[ $# -ge 2 ]] || usage
+    case "$1" in
+        --platform) platform=$2 ;;
+        --scheme) scheme=$2 ;;
+        --prefix) prefix=$2 ;;
+        *) usage ;;
+    esac
+    shift 2
+done
+
+# Everything that can stop it is checked before anything is written.
+[[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]*$ ]] || fail "The name can hold letters, numbers, spaces, dots, dashes and underscores."
+[[ "$(git rev-parse --show-toplevel 2>/dev/null)" == "$(pwd -P)" ]] || fail "Run this in a git repository, with sessions/ at its root."
+[[ ! -f project.conf ]] || fail "This project is already set up: project.conf exists."
+command -v bd >/dev/null || fail "Install Beads first: https://github.com/gastownhall/beads"
+from="$kit/platforms/$platform"
+if [[ "$platform" != none ]]; then
+    [[ -d "$from" ]] || fail "There's no platform \"$platform\" in sessions/platforms."
+    if grep -q @SCHEME@ "$from/conf" 2>/dev/null; then
+        [[ "$scheme" =~ ^[A-Za-z0-9._-]+$ ]] || fail "Name the Xcode scheme: --scheme MyApp (no spaces)."
+    fi
+fi
+[[ -n "$prefix" ]] || prefix=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]')
+
+# --skip-agents: Beads would otherwise teach every session about itself.
+[[ -d .beads ]] || bd init -p "$prefix" --non-interactive --skip-agents --quiet
+
+left=()
+# Copies a file in, unless the project has its own. The kit's own README and CLAUDE.md give way.
+put() {
+    if [[ -e "$2" ]] && ! head -1 "$2" | grep -q '<!-- session-kit:'; then left+=("$2"); return; fi
+    mkdir -p "$(dirname "$2")"
+    sed -e "s/@NAME@/$name/g" "$1" >"$2"
+    if [[ -x "$1" ]]; then chmod +x "$2"; fi
+}
+while IFS= read -r file; do put "$kit/templates/$file" "$file"; done < <(cd "$kit/templates" && find . -type f ! -name checks.sh | sed 's|^\./||' | sort)
+if [[ -f "$from/checks.sh" ]]; then put "$from/checks.sh" checks.sh; else put "$kit/templates/checks.sh" checks.sh; fi
+
+{
+    cat <<CONF
+# Read by the scripts in sessions/.
+NAME="$name"
+PLATFORM=$platform
+# File types no check reads. A branch that changes only these runs no checks.
+DOCUMENTS="md jpg"
+CONF
+    [[ ! -f "$from/conf" ]] || sed "s/@SCHEME@/$scheme/g" "$from/conf"
+} >project.conf
+
+touch .gitignore
+ignore() { grep -qxF -- "$1" .gitignore || printf '%s\n' "$1" >>.gitignore; }
+[[ -z "$(tail -c1 .gitignore)" ]] || echo >>.gitignore
+ignore /.claude/worktrees/
+if [[ -f "$from/gitignore" ]]; then while IFS= read -r line; do ignore "$line"; done <"$from/gitignore"; fi
+
+echo "$name is set up. Next: fill in CLAUDE.md and checks.sh, then commit."
+if [[ ${#left[@]} -gt 0 ]]; then
+    echo
+    echo "You already had these, so they're unchanged. Copy in what you need from sessions/templates:"
+    printf '  %s\n' "${left[@]}"
+fi
