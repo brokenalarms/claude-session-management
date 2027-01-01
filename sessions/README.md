@@ -11,6 +11,7 @@ Open a session in the project and say "you're the master session". It starts the
 | `design` | Draws a change with you, round by round, until you agree it | Builds it |
 | `build` | Builds one issue, and tries it | Pushes, or runs the full checks |
 | `review` | Looks for a second copy of something the project already does | Sees the master's opinion first |
+| `audit` | Every ten merges or so, reads the project as a whole for things built twice, drift, and layout a new developer couldn't follow | Changes code: what it finds becomes issues |
 | `gate` | Rebases, runs the checks once, pushes and merges | Writes or fixes anything |
 
 Only the master and triage know about Beads. The others are given an issue's text and report back; a hook blocks `bd` in their worktrees.
@@ -23,7 +24,7 @@ Triage puts a model on each issue, and the master starts the session on it. Most
 
 ## How things stay in one place
 
-Two lists in the repository hold what the project already has: `docs/architecture.md` (which function answers each question) and `docs/design.md` (which component does each job). Triage names what to reuse in each issue, the master compares that with everything else in progress, and the reviewer sends back a second copy or an out-of-date list. None of it depends on one session's memory, so restart the master whenever it gets long.
+Two lists in the repository hold what the project already has: `docs/architecture.md` (which function answers each question) and `docs/design.md` (which component does each job). Triage names what to reuse in each issue, the master compares that with everything else in progress, and the reviewer sends back a second copy or an out-of-date list. Every ten merges or so, an audit looks at the whole project. None of it depends on one session's memory, so restart the master whenever it gets long.
 
 ## Simulators (iOS only)
 

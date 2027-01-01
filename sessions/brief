@@ -7,8 +7,8 @@ cd "$kit/.."
 
 role=${1:-}
 case "$role" in
-    master | triage | design | build | review | gate) ;;
-    *) echo "Usage: sessions/brief master | triage | design | build | review | gate" >&2; exit 2 ;;
+    master | triage | design | build | review | gate | audit) ;;
+    *) echo "Usage: sessions/brief master | triage | design | build | review | gate | audit" >&2; exit 2 ;;
 esac
 [[ -f project.conf ]] || { echo "This project isn't set up. Run: sessions/setup \"<project name>\"" >&2; exit 1; }
 . ./project.conf
@@ -19,7 +19,7 @@ if [[ "$PLATFORM" != none ]]; then
 fi
 
 # These work in a worktree of their own. Noting the role there is what sessions/guard reads.
-# A reviewer isn't noted: the master may run it in its own checkout.
+# Review and audit aren't noted: they change nothing, and may share the master's checkout.
 case "$role" in
     build | design | gate)
         here=$(cd "$(git rev-parse --git-dir)" && pwd)

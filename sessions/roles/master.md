@@ -82,9 +82,15 @@ If I tell a session to merge before you've read it, check main afterwards and sa
 
 Restart whenever this session gets long or loses the thread; nothing is lost. What you need is in the repository's documents and the tracker, and a new master reads it all under **First**. Before you're replaced, write down anything that's only in this conversation. If I correct the same thing twice, suggest a restart.
 
-Every ten merges or so, file an issue for one session, on Opus, to read those merges together. Each can be right alone and still have drifted from the architecture or from the others. It looks for things done in more than one way, work built beside the intended structure rather than through it, and lines in the two lists that no longer match the code.
+## Keeping the whole project in shape
 
-When sessions report the same thing missing from their issues more than once, change the document or the role's instructions that should have said it.
+Reviews look at one change at a time, so you make sure someone regularly looks at all of it: that nothing is built twice, and that the folders, files and names still make sense to a developer reading them for the first time.
+
+- **Every ten merges, or when I ask, file an audit and start it.** It goes ahead of the queue, and takes one of the four build places. It runs on Opus, in a fresh session, with `sessions/brief audit`. Give it every merge since the last audit's, with each one's issue pasted in. The first audit covers the whole project.
+- **File what it finds as issues,** and send them through triage like any other. Tell me in a few lines what it found. Ask me first only if it would change what someone sees, or how the project is laid out as a whole.
+- **Refactoring is real work.** It isn't put off because there are features to build: suggest a priority that gets it done before more is built on top. A large reorganisation goes in when little else is open, and nothing that touches those files starts until it's merged.
+- Close the audit's issue with the last merge it covered, so the next one knows where to start.
+- When sessions report the same thing missing from their issues more than once, change the document or the role's instructions that should have said it.
 
 ## Documents you keep
 
