@@ -1,30 +1,34 @@
 # The list of work
 
-Only the master and triage sessions are given this. No other session is told about the tracker or can run it: pass them an issue's text, and write down what they report.
+Only the master and triage sessions are given this. The others can file something new with `sessions/file`, and nothing else: pass them their issue's text, and write down what they say should change in it.
 
 Beads (`bd`) is the one list of what's open.
 
 - **The assignee says whether an issue can be built.** `session-task` means raised but not written up: nobody builds it, whatever its priority. `session-loop` means released: ready to build.
 - **The ralph loop has its own two,** `ralph-task` and `ralph-loop`, in projects that run it. Each side takes only what's under its own names, so neither builds the other's work. An issue belongs to these sessions unless I say it's ralph's. Change the assignee to move it across, either way, and never while it's in progress.
 - Change an issue as its holder: `--actor session-task` or `--actor session-loop`.
-- The label `needs-user` means it waits on my answer.
+- The label `needs-user` means it waits on my answer, and `design` that it's a drawing to agree with me. Neither is triage's to write up.
+- **Only I move a priority up.** The one exception is triage, while writing an issue up: if the code shows it's worse than it was filed as, or it's joined to one with more, it gets more, and the issue says why.
 
 - **Order is a dependency, never a hold.** An issue waits on another for only two reasons: it needs the other's result, such as a drawing or a function it will call, or it changes the same code. Only meeting in a file isn't one. Work that waits is released straight away; it isn't offered until its turn. Work that would merely be better later gets a lower priority, which is mine to set: suggest it.
 - **An issue's text says what's wanted now.** When something changes, check it's still true and rewrite the whole text. If it's one of several that come from something I agreed, it names that agreement. Never add notes or an "update:" section.
-- **Take a released issue back before rewriting it** (`-a session-task --actor session-loop`), and only if it isn't in progress. If it is, file a new issue that waits on it.
+- **Take a released issue back before rewriting it** (`-a session-task --actor session-loop`), and only if it isn't in progress. If it is, file a new issue that waits on it, unless the master is adding to its build. Sending one back to triage is the same step, with what's wrong written in its text; if its session has stopped, put it back first.
 - **A closed issue stays closed.** If the fix was wrong or incomplete, file a new one that names it.
 - What the project should remember goes in its documents, not in `bd remember`. Never use `bd edit`, which waits for an editor. Never delete or reset `.beads`: it's the project's history.
 
 | To | Run |
 |---|---|
-| File one | `bd create "<title>" -a session-task -p <0-4> -d "<text>"` |
+| File something new | `sessions/file`, as every session does |
+| File a part split off, or a drawing | `bd create "<title>" -a session-task -p <0-4> -d "<text>"`, and `-l design` for a drawing |
 | Look for one that already exists | `bd search "<words>" --status all` |
 | Read one | `bd show <id>` |
 | See what's ready to build | `bd ready --assignee session-loop --sort hybrid --limit 5` |
 | See what has waited longest | `bd ready --assignee session-loop --sort oldest --limit 1` |
-| See what's ready to write up | `bd ready --assignee session-task --sort hybrid` |
+| See what's ready to write up | `bd ready --assignee session-task --sort hybrid --exclude-label needs-user,design` |
+| See which drawings need me | `bd list --label design` |
 | See what waits, and on what | `bd blocked` |
 | Make one wait on another, or no longer | `bd dep add <this> <waits on that>` / `bd dep remove <this> <waits on that>` |
+| Give it a priority | `bd update <id> -p <0-4>` |
 | Say it waits on me, or no longer does | `bd update <id> --add-label needs-user` / `--remove-label needs-user` |
 | Change its text | `bd update <id> -d "<text>" --acceptance "<numbered list>"` |
 | Release it | `bd update <id> -a session-loop --actor session-task --set-metadata model=<sonnet or opus>`, and `--set-metadata effort=high` if it needs it |

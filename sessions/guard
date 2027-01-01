@@ -18,6 +18,6 @@ done
 
 # The command arrives as JSON, where a line break is \n.
 if printf '%s' "$input" | sed 's/\\[nt]/ /g' | grep -qE '(^|[^[:alnum:]_.-])bd([^[:alnum:]_./-]|$)'; then
-    echo "The issue list isn't yours to read or change in a $role session. Tell the master what you need or what should change." >&2
+    echo "The issue list isn't yours to read or change in a $role session. Tell the master what should change in your issue. File anything new with sessions/file; if its words include 'bd', save them to a file and pass that with <." >&2
     exit 2
 fi

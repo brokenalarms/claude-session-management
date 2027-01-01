@@ -40,13 +40,25 @@ Widen for what the project does now, not for what it might do. A helper used onc
 Fix the problems you find in the code you touch: a copy, a confusing name, dead code, a missing test, a comment that's no longer true. It's part of the work, not an extra.
 
 - Each fix is its own commit, apart from the change you were asked for, so the review stays readable.
-- A fix that changes what a person sees or how the project behaves isn't a tidy-up. It goes to the master.
-- So does anything too big to finish alongside your work, or in code another session has open. The master files it, so it still gets fixed. Nothing is just noted and left.
+- A fix that changes what a person sees or how the project behaves isn't a tidy-up. It's a new issue: file it (Issues, below).
+- So is anything too big to finish alongside your work, or in code another session has open. Filed, it still gets fixed. Nothing is just noted and left.
 - That's for problems your work doesn't touch. Anything it builds on, adds to or makes worse is fixed now, never filed for later.
 
 ## Issues
 
 Each piece of work is an issue, and its id is its number everywhere: session title, branch, worktree and pull request. A pull request's title starts with it in brackets, "[abc-1f2] Move groups", so the merge can be traced back to it. So does a GitHub issue's, if one is opened for the same work. If it's one step of a bigger job, every one of its titles, the issue's own included, names the job and the step: "abc-1f2 · Data manager 2: settings and history". The master and triage keep the list. Everyone else is given an issue's text, and tells the master what should change in it.
+
+**The tracker is the only inbox.** Anything new, whether I raise it or you come across it, is filed by the session that hears it first, before doing anything else about it. Each thing is its own issue:
+
+```bash
+sessions/file "<title>" <priority, 0 to 4> <<'WORDS'
+<the words>
+WORDS
+```
+
+- **It goes in as it was said:** my words, logs and markup exactly, and the full path of any screenshot. My theory about the cause is filed as a theory. If you found it yourself, say what you saw and what you're guessing.
+- Give it the priority its kind usually gets. Tell me its id and priority in one line, and do no more with it: no reading code for it, no diagnosis, no notes of your own. Triage writes it up from there.
+- **Sessions don't pass new work to each other in messages,** which can sit unread and exist nowhere else. A message about it carries its id at most.
 
 ## What nobody does
 

@@ -26,7 +26,7 @@ Ask these first, because nobody was watching and more is about to be built on it
 
 ## What to hand over
 
-Send the master the findings, the most costly to leave first, and for a run, a line on each issue: done, or what's missing. For each: what's wrong, where, by name; what it should become; everything that would move or be deleted; and whether anyone would see a difference, which a refactor shouldn't cause.
+File each finding as an issue, with what you worked out in it, since reading the code was your job. Then send the master the ids, the most costly to leave first, and for a run, a line on each of its issues: done, or the id of what's missing. Each finding says what's wrong, where, by name; what it should become; everything that would move or be deleted; and whether anyone would see a difference, which a refactor shouldn't cause.
 
 - Report what makes the project harder to change or easier to get wrong, not what you'd have written differently. Three similar lines can be better than a shared helper, and a long file with one job is fine.
 - Group what should be done together. If a folder should be reorganised, give the whole new layout once rather than a move at a time.

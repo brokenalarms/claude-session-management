@@ -6,17 +6,17 @@ Open a session in the project and say "you're the master session". It starts the
 
 | Role | What it does | What it never does |
 |---|---|---|
-| `master` | Files what you raise, starts sessions from the queue, reads their work | Writes code |
-| `triage` | Reads the code and writes each issue so it can be built cold, then releases it | Changes code |
+| `master` | Files what you raise, starts sessions from the queue, reads their work | Writes code, or reads it to write an issue up |
+| `triage` | In the background, takes each new issue from the tracker, reads the code, writes it up so it can be built cold, then releases it | Changes code |
 | `design` | Draws a change with you, round by round, until you agree it | Builds it |
 | `build` | Builds one issue, and tries it | Pushes, or runs the full checks |
 | `review` | Checks the issue is done, that nothing already did it, and that a new developer could find it | Sees the master's opinion first |
 | `audit` | Only after a long unattended run, at a sign of drift, or when you ask: reads one area, or all the run built, for things built twice, undone or not finished, and layout a new developer couldn't follow | Changes code: what it finds becomes issues |
 | `gate` | Rebases, runs the checks once, pushes and merges | Writes or fixes anything |
 
-Only the master and triage know about Beads. The others are given an issue's text and report back; a hook blocks `bd` in their worktrees.
+Only the master and triage know about Beads. The others are given an issue's text and report back; a hook blocks `bd` in their worktrees. Any session can file something new with `sessions/file`, so tell whichever one you're in.
 
-An issue's path: you raise it → the master files it → (if it changes how something looks, `design` agrees it with you) → `triage` writes it up and releases it → `build` → the master and `review` read it → `gate` merges it.
+An issue's path: you raise it → the master files it → `triage` takes it from the tracker → (if it changes how something looks, `design` agrees it with you) → `triage` writes it up and releases it → the master starts it from the queue → `build` → the master and `review` read it → `gate` merges it.
 
 ## Leaving it to work
 
@@ -62,6 +62,7 @@ The first time Claude asks to use each one, choose **Always allow**: that covers
 | `checks.sh` | The project's own checks: tests, lint, build |
 | `sessions/guard` | Stops a build, design or gate session from running Beads |
 | `sessions/keep-going` | Sends the master back to work while there's a free place and something to build. `off` pauses it, `on` resumes |
+| `sessions/file` | Files something new in the tracker, from any session |
 | `sessions/brief <role>` | Prints a role's instructions from the latest main, with the platform's added if the project has one |
 | `sessions/check` | What the gate runs: `checks.sh`, unless only documents changed |
 | `sessions/roles/` | The instructions themselves. `all.md` goes to every role |

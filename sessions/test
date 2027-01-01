@@ -63,6 +63,23 @@ done
 for command in 'git status' 'ls abd bd.txt' 'cat .beads/x'; do guard "$tmp/plain-work" "$command"; ok "build can run: $command" $?; done
 guard "$tmp/plain" 'bd ready'; ok "the master can run bd" $?
 
+echo "== Filing something new"
+guard "$tmp/plain-work" "sessions/file 'A fault' 2"; ok "build can run: sessions/file" $?
+cd "$tmp/plain-work" || exit 1
+words='It said "no $HOME", didn'"'"'t `save`: /tmp/shot 1.png'
+id=$(sessions/file "It's lost" 1 <<<"$words"); ok "a build session files one from its worktree" $?
+cd "$tmp/plain" || exit 1
+shown=$(bd show "$id" --json 2>&1)
+yes "it's in the project's own list, for triage" '"assignee": "session-task"' "$shown"
+yes "at the priority given" '"priority": 1' "$shown"
+grep -qF -- "$(sed 's/"/\\"/g' <<<"$words")" <<<"$shown"; ok "with the words as they were said" $?
+drawing=$(bd create "A drawing" -a session-task -l design --silent)
+listed=$(bd ready --assignee session-task --sort hybrid --exclude-label needs-user,design)
+yes "triage's list has it" "$id" "$listed"
+no "and not the drawing" "$drawing" "$listed"
+! sessions/file "No words" 2 </dev/null >/dev/null 2>&1; ok "one with no words is refused" $?
+! sessions/file "No priority" <<<x >/dev/null 2>&1; ok "one with no priority is refused" $?
+
 echo "== Keeping the master going"
 cd "$tmp/plain" || exit 1
 stop() { (cd "$1" && printf '{"session_id":"%s","stop_hook_active":%s}' "$2" "$3" | sessions/keep-going 2>&1); }
