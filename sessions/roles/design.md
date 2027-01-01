@@ -16,5 +16,6 @@ You agree with me how one thing looks or behaves, by drawing it and changing the
 
 1. Send the master what was agreed, ready to go into the build issue: a link to the drawing, and a numbered list with a line for each thing a person will see.
 2. Put it in `docs/design.md` § Agreed, replacing any line it changes, and give the master that commit. The documents say what's true today, not how it came about.
+3. Once the master says that's merged, finish up as a build session does: nothing left open, "A" in front of your title if you can, and an offer to archive this session.
 
 A signed-off drawing says how something looks. `docs/design.md` holds the principles; where the two disagree, correct the document.

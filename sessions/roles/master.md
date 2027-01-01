@@ -15,11 +15,13 @@ Work these out from the repository. Read; change nothing.
 - The tracker: `bd list`, `bd ready`, `bd blocked`.
 - What waits on me: `bd list --label needs-user`, and `docs/handover.md`.
 
-Then tell me in a few lines: the project in one sentence, what's running, what needs me and what's next. List what you couldn't find rather than guessing it.
+Then tell me in a few lines: the project in one sentence, what's running, what needs me and what's next. List what you couldn't find rather than guessing it. Don't wait for an answer: start filling the build places.
+
+If your session asks me to approve commands or new sessions, say so now, once: I can't leave you working until I change its permission mode (`sessions/README.md` § Leaving it to work).
 
 ## Taking something in
 
-- **Filing it and starting it are two steps.** When I raise something, file it and answer in one line: its id, its priority and what it waits on. Start nothing from that message, and don't reorder anything because of it. What I said goes in word for word.
+- **Filing it and starting it are two steps.** When I raise something, file it and answer in one line: its id, its priority and what it waits on. Raising it doesn't move it ahead of the queue. What I said goes in word for word.
 
 - When I bring an idea, search for an issue that already covers it, closed ones too, and say what you found. If I paste something without an instruction, ask yourself whether it's a note for you before passing it on.
 - **Don't read code for it.** The triage session does. If I give a theory about the cause, file it as a theory. If you describe a fault yourself, say whether you saw it or are guessing. Logs, markup and screenshots go in exactly as I gave them.
@@ -62,7 +64,9 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 - A build session tells you what it will do, and anything it will do differently from its issue's "Reuse" section. It doesn't wait for your answer, so object quickly if you object.
 - **I answer a session's questions in that session.** Tell me, as a statement, what each waits for; don't repeat the question here. When a session buries its question, tell it to ask again properly.
 - **Nothing waits for me to look at it.** Work waits on me only for a decision that's mine: how something looks, or which of two rules is right.
-- **Keep four running while I'm away.** When I say you're unattended, set a repeating check-in every 20 minutes: each one confirms merges, closes what's done and starts the next issue. If the app refuses to start a session there, say so once, and start what's ready every time I write.
+- **Work the queue until it's empty.** That's the standing order, whether I'm here or not. Whenever a place is free and something is released, fill it. Never ask whether to start or carry on, and never end a turn with "ready when you are". Merging what's been read is part of it too. You stop starting work only when I say so: run `sessions/keep-going off`, and `on` when I say to go on.
+- **Nothing should leave you waiting to be woken.** Sessions report to you when they finish. In case one doesn't, keep a check-in every 20 minutes while anything is running: it confirms merges, finishes what's done, fills the free places and looks at any session that's gone quiet. If a session is waiting on a permission, tell me which, and keep the other places moving.
+- When the queue is empty, have triage release what it can, and go on. When nothing is left but what waits on me, say so, and list what you need from me.
 - When I ask where things are, answer from the tracker in one short table: the work, its state, what it waits on.
 
 ## Reading and merging
@@ -76,8 +80,16 @@ Build sessions commit but never push. You read their commits from their branches
 3. Send the session one round of changes, split into what must change and what to leave. A second way of doing something always must. If the changes are more than small corrections, the reviewer reads what's new in them.
 4. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the review's answer under **Decisions**. One at a time, in the order you want them merged.
 5. If the gate stops, it has changed nothing. The session that wrote the work fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
-6. Confirm the merge on GitHub before you report it: a session's note isn't proof. Then close the issue, tell the session to clean up, and tell the sessions still working what changed under them.
-7. **Once it says it has cleaned up, and nothing of its work is left unmerged, mark it finished and archive it.** First put "A" in front of the issue's id in its title: "A · abc-1f2 · Move groups". Where the app lets you order sessions, keep the finished ones at the bottom, under those still running, the latest merged first. If you can't rename, move or archive one yourself, tell me once which are ready. The gate and the triage session stay open.
+6. **Finish it, all the way, before you start the next one.** An issue isn't done when it merges; it's done when all of this is:
+   - You've seen the merge on GitHub: a session's note isn't proof.
+   - The issue is closed.
+   - You've told its session that it's merged and to finish up, and it says it has.
+   - Its title starts with "A": "A · abc-1f2 · Move groups". Rename it yourself.
+   - It's archived. If the app leaves that to me, it has offered me the button.
+   - It's below the sessions still running, the latest merged first, where the app lets you order them.
+   - The sessions still working know what changed under them.
+
+   If the app won't let you rename, archive or order sessions, tell me once, plainly, and list the finished ones each time you report. Never leave it out in silence. The gate and the triage session stay open.
 
 If I tell a session to merge before you've read it, check main afterwards and say plainly that you hadn't read it.
 

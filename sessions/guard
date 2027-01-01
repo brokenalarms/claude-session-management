@@ -2,8 +2,13 @@
 # A Claude Code hook, run before each shell command: stops a build, design or gate session from
 # running Beads. It guards against a slip, not against someone trying to get round it.
 # The role is what sessions/brief noted in the worktree; with none noted, nothing is stopped.
+# It also notes which session is the master, for sessions/keep-going: only a hook is told.
 set -uo pipefail
 input=$(cat)
+if printf '%s' "$input" | grep -qE 'sessions/brief +master' &&
+    common=$(cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd); then
+    printf '%s' "$input" | tr -d '\n' | sed -nE 's/.*"session_id" *: *"([^"]*)".*/\1/p' >"$common/session-master"
+fi
 role=
 for folder in "$PWD" "${CLAUDE_PROJECT_DIR:-$PWD}"; do
     dir=$(cd "$folder" 2>/dev/null && cd "$(git rev-parse --git-dir 2>/dev/null)" 2>/dev/null && pwd) || continue
