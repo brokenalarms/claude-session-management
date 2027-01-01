@@ -6,7 +6,7 @@
 # The master is the session sessions/guard noted when it ran `sessions/brief master`. Any other
 # session stops as usual. It asks once a turn, so a queue that can't move never traps the master.
 set -uo pipefail
-places=4   # as in sessions/roles/master.md
+places=4 most=7   # sessions working, and open with blocked ones counted: as in sessions/roles/master.md
 
 common=$(cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd) || exit 0
 case "${1:-}" in
@@ -23,8 +23,9 @@ command -v bd >/dev/null || exit 0
 # Each issue has one "priority" at the top level of its entry, four spaces in.
 count() { grep -c '^    "priority":' || true; }
 ready=$(bd ready --assignee ralph-loop --limit 0 --json 2>/dev/null | count)
-started=$(bd list --assignee ralph-loop --status in_progress --limit 0 --json 2>/dev/null | count)
-[[ "$ready" -gt 0 && "$started" -lt "$places" ]] || exit 0
+open=$(bd list --assignee ralph-loop --status in_progress --limit 0 --json 2>/dev/null | count)
+working=$(bd list --assignee ralph-loop --status in_progress --exclude-label stuck --limit 0 --json 2>/dev/null | count)
+[[ "$ready" -gt 0 && "$working" -lt "$places" && "$open" -lt "$most" ]] || exit 0
 
-echo "Don't stop yet: $ready released and ready, $started of $places build places in use. Fill the free places from the queue now, without asking. If an issue can't be started, say which and why, and what would free it. If the user told you to pause, run: sessions/keep-going off" >&2
+echo "Don't stop yet: $ready released and ready, $working of $places build places working, $((open - working)) blocked. Fill the free places from the queue now, without asking. If an issue can't be started, say which and why, and what would free it. If the user told you to pause, run: sessions/keep-going off" >&2
 exit 2

@@ -20,7 +20,9 @@ An issue's path: you raise it → the master files it → (if it changes how som
 
 ## Leaving it to work
 
-The master works the queue until it's empty, without asking. To pause it, tell it to.
+The master works the queue until it's empty, without asking. To pause it, tell it to. Questions are for before an issue is released: triage asks them, and once it's released it's built and merged without you.
+
+Four sessions build at once. If one is stuck waiting on you, the master starts another in its place, up to seven open, so one prompt doesn't stall the rest.
 
 It can only do that if its session, and those it starts, don't stop to ask you for permission. Claude Code ignores this setting in a project's own files, so it's yours to make, once, in `~/.claude/settings.json` on your computer:
 
@@ -44,7 +46,7 @@ Two lists in the repository hold what the project already has: `docs/architectur
 
 ## Simulators (iOS only)
 
-There are four, made once and lent to one build session at a time. When work is merged its app is deleted and the simulator, still running, goes to the next session. A session asks for access to its simulator before anything else, so any permission is asked for at the start. The permission mode doesn't cover this one: only **Always allow** does.
+There are seven, made once and lent to one build session at a time. Four stay on; the others are for sessions started in place of blocked ones. Approve all seven when they're made, so nothing asks while you're away. When work is merged its app is deleted and the simulator, still running, goes to the next session. A session asks for access to its simulator before anything else, so any permission is asked for at the start. The permission mode doesn't cover this one: only **Always allow** does.
 
 The first time Claude asks to use each one, choose **Always allow**: that covers every later session. **Allow** covers only the session that asked.
 

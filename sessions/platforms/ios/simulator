@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 # The simulators this project's sessions share (Mac only).
-#   simulator pool                         makes any that are missing, and starts them all
+#   simulator pool                         makes any that are missing, and starts the first few
 #   simulator list                         each one's id, and the issue it's lent to
 #   simulator take <issue>                 lends a free one and prints its id
+#   simulator rest <issue>                 shuts it down while its session is blocked; still lent
 #   simulator give-back <issue> [--erase]  deletes its apps (or wipes it) and frees it
 #   simulator start <id>                   starts it if it's off, and says when it's ready
 #   simulator run <id>                     starts it, then builds, installs and opens the app
-# They stay on between issues, so the next session doesn't wait for one to start.
+# The first IOS_SIMULATORS_ON stay on between issues, so the next session doesn't wait for one.
+# The rest are for sessions started in place of blocked ones, and are on only while lent.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 . ./project.conf
 
-usage() { sed -n '3,8s/^# *//p' sessions/platforms/ios/simulator >&2; exit 2; }
+usage() { sed -n '3,9s/^# *//p' sessions/platforms/ios/simulator >&2; exit 2; }
 verb=${1:-}
 case "$verb" in
     pool | list) [[ $# -eq 1 ]] || usage ;;
-    take) [[ $# -eq 2 && "$2" =~ ^[A-Za-z0-9._-]+$ ]] || usage ;;
+    take | rest) [[ $# -eq 2 && "$2" =~ ^[A-Za-z0-9._-]+$ ]] || usage ;;
     give-back) [[ "${2:-}" =~ ^[A-Za-z0-9._-]+$ && ( $# -eq 2 || ( $# -eq 3 && "$3" == --erase ) ) ]] || usage ;;
     start | run) [[ $# -eq 2 && -n "$2" ]] || usage ;;
     *) usage ;;
@@ -24,6 +26,8 @@ esac
 boot() { xcrun simctl bootstatus "$1" -b >/dev/null </dev/null; }
 
 command -v xcrun >/dev/null || { echo "Needs Xcode's simctl: run this on a Mac." >&2; exit 1; }
+
+on=${IOS_SIMULATORS_ON:-4}
 
 # The pool is the simulators named "<project> 1" to "<project> N": "<id> <name>", one to a line.
 pool() {
@@ -52,7 +56,7 @@ case "$verb" in
     pool)
         pool | while read -r id name; do
             [[ "$id" != missing ]] || id=$(xcrun simctl create "$name" "$IOS_DEVICE" </dev/null)
-            boot "$id"
+            [[ "${name##* }" -gt "$on" ]] || boot "$id"
             echo "$id  $name"
         done
         ;;
@@ -77,6 +81,12 @@ case "$verb" in
         echo "None is free. See: simulator list" >&2
         exit 1
         ;;
+    rest)
+        id=$(lent_to "$2")
+        [[ -n "$id" ]] || { echo "$2 has no simulator." >&2; exit 1; }
+        xcrun simctl shutdown "$id" 2>/dev/null || true   # fails if it's already off
+        echo "$id is off, and still lent to $2."
+        ;;
     give-back)
         id=$(lent_to "$2")
         [[ -n "$id" ]] || { echo "$2 has no simulator." >&2; exit 1; }
@@ -93,6 +103,8 @@ for bundle, app in json.load(sys.stdin).items():
         print(bundle)')
             for app in $apps; do xcrun simctl uninstall "$id" "$app"; done
         fi
+        number=$(pool | awk -v id="$id" '$1 == id { print $NF }')
+        [[ "$number" -le "$on" ]] || xcrun simctl shutdown "$id"
         rm -r "${loans:?}/$id"   # last, so one that couldn't be cleaned stays lent
         echo "$id is free."
         ;;
