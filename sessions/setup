@@ -2,6 +2,7 @@
 # Sets a project up to be built by several sessions. Run once, from the project's root.
 #   sessions/setup "<project name>" [--platform <name> --scheme <Xcode scheme>] [--prefix <issue prefix>]
 # Files you already have are left alone and listed. It commits nothing but Beads' own files.
+# If the project is on GitHub, it also has GitHub delete each branch when its pull request merges.
 set -euo pipefail
 kit=$(cd "$(dirname "$0")" && pwd)
 cd "$kit/.."
@@ -68,7 +69,16 @@ ignore() { grep -qxF -- "$1" .gitignore || printf '%s\n' "$1" >>.gitignore; }
 ignore /.claude/worktrees/
 if [[ -f "$from/gitignore" ]]; then while IFS= read -r line; do ignore "$line"; done <"$from/gitignore"; fi
 
+# Without this, every merged branch stays on GitHub for good.
+on_github=$(git remote get-url origin 2>/dev/null | sed -nE 's#^(https://([^@/]*@)?|ssh://git@|git@)github\.com[:/]([^/]+/[^/]+)$#\3#p' | sed 's/\.git$//' || true)
+if [[ -n "$on_github" ]] && gh repo edit "$on_github" --delete-branch-on-merge >/dev/null 2>&1 </dev/null; then
+    branches="GitHub now deletes each branch of $on_github when its pull request merges."
+else
+    branches="Have GitHub delete merged branches, once the project is there: gh repo edit ${on_github:-<owner/repo>} --delete-branch-on-merge"
+fi
+
 echo "$name is set up. Next: fill in CLAUDE.md and checks.sh, then commit."
+echo "$branches"
 if [[ ${#left[@]} -gt 0 ]]; then
     echo
     echo "You already had these, so they're unchanged. Copy in what you need from sessions/templates:"

@@ -16,7 +16,7 @@ Open a session in the project and say "you're the master session". It starts the
 
 Only the master and triage know about Beads. The others are given an issue's text and report back; a hook blocks `bd` in their worktrees. Any session can file something new with `sessions/file`, so tell whichever one you're in.
 
-An issue's path: you raise it → the master files it → `triage` takes it from the tracker → `triage` writes it up and releases it → the master starts it from the queue → `build` → the master and `review` read it → `gate` merges it. If it changes how something looks, a `design` session agrees it with you first, writes the finished design into the issue, and goes straight on to build it. The design and the work merge together, in one pull request.
+An issue's path: you raise it → the master files it → `triage` takes it from the tracker → `triage` writes it up and releases it → the master starts it from the queue → `build` → the master and `review` read it → `gate` merges it. If it changes how something looks, a `design` session agrees it with you first, writes the finished design into the issue, and goes straight on to build it. The design and the work merge together, in one pull request. Only a design to be built later merges first, marked "Not built yet".
 
 ## Leaving it to work
 

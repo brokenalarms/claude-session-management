@@ -24,6 +24,7 @@ yes "setup lists a file it left alone" 'AGENTS.md' "$out"
 grep -q '^# Plain Thing' README.md; ok "the kit's README gives way" $?
 ! grep -rq '@NAME@' README.md CLAUDE.md docs; ok "the name is filled in everywhere" $?
 ! sessions/setup Again >/dev/null 2>&1; ok "setup refuses to run twice" $?
+yes "with no GitHub repository, it says how to have merged branches deleted" 'gh repo edit <owner/repo> --delete-branch-on-merge' "$out"
 apple='ios|iphone|simulator|xcode|swift'
 no "nothing outside sessions/ mentions iOS" "$apple" "$(cat project.conf checks.sh CLAUDE.md README.md .gitignore docs/*)"
 no "CLAUDE.md doesn't teach Beads" 'beads|\bbd\b' "$(cat CLAUDE.md)"
@@ -149,6 +150,20 @@ yes "checks.sh is told what changed" 'code.py' "$out"
 yes "the last line says so" '^All checks passed\.$' "$out"
 echo y >>code.py
 ! sessions/check >/dev/null; ok "uncommitted changes are refused" $?
+
+echo "== A project on GitHub"
+mkdir "$tmp/gh"
+printf '#!/bin/sh\necho "$*" >>"%s"\n[ ! -e "%s" ]\n' "$tmp/gh/log" "$tmp/gh/fail" >"$tmp/gh/gh"; chmod +x "$tmp/gh/gh"
+n=0
+for url in https://github.com/me/thing.git git@github.com:me/thing.git https://github.com/me/thing; do
+    (project "hosted$n"; git remote add origin "$url"; PATH="$tmp/gh:$PATH" sessions/setup Thing) >"$tmp/out" 2>&1
+    yes "merged branches are deleted: $url" 'GitHub now deletes each branch of me/thing ' "$(cat "$tmp/out")"
+    n=$((n + 1))
+done
+[[ "$(sort -u "$tmp/gh/log")" == 'repo edit me/thing --delete-branch-on-merge' ]]; ok "gh is asked for that and nothing else" $?
+touch "$tmp/gh/fail"
+(project unhosted; git remote add origin https://github.com/me/thing; PATH="$tmp/gh:$PATH" sessions/setup Thing) >"$tmp/out" 2>&1; ok "setup still works when gh can't" $?
+yes "and gives the command" 'gh repo edit me/thing --delete-branch-on-merge' "$(cat "$tmp/out")"
 
 echo "== An iOS project"
 project phone

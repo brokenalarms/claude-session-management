@@ -69,4 +69,4 @@ WORDS
 - Get a check to pass by weakening it: skipping or deleting a test, loosening an assertion or a limit, regenerating a snapshot. If the check itself is wrong, say why and leave it.
 - Undo something that arrived from main because it looks unfamiliar. Someone meant it.
 - Edit files outside your own worktree. If you start an agent that writes files, give it the folder it must write in.
-- Delete data, backups, or another session's branch or worktree without my word, or your role's instructions saying to. A design's branch is kept until the build that takes it in has merged.
+- Delete data, backups, or another session's branch or worktree without my word, or your role's instructions saying to.
