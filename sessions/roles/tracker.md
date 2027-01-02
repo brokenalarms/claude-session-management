@@ -1,13 +1,18 @@
 # The list of work
 
-Only the master and triage sessions are given this. The others can file something new with `sessions/file`, and nothing else: pass them their issue's text, and write down what they say should change in it.
+Only the master and triage sessions are given this. The others can file something new with `sessions/file`, and a design session can write what was agreed into its build issue with `sessions/spec`. They can do nothing else: pass them their issue's text, and write down what they say should change in it.
 
 Beads (`bd`) is the one list of what's open.
 
 - **The assignee says whether an issue can be built.** `session-task` means raised but not written up: nobody builds it, whatever its priority. `session-loop` means released: ready to build.
-- **These sessions and the ralph loop are kept completely apart,** in projects that run it. This project's sessions only ever use `session-task` and `session-loop`; ralph has `ralph-task` and `ralph-loop`, and takes whatever is under them. It builds and merges without you knowing, so anything it took could collide with a build that's open here. Never give an issue a ralph name while sessions are working, even if I say ralph will do the rest later, and never touch ralph's own.
-  - **They're two phases, not two lanes:** big ideas and designs with me in these sessions, then ralph alone on work that's fully written up. If you see the loop running while sessions work, tell me once. Stopping it is up to me.
-  - **Handing over is its own step, at the end:** only when every open session has finished, merged and closed, and I say to hand over. Move every released issue to `ralph-loop` in one go, except any that needs me, a drawing or a check by hand, or waits on one that does. Tell me which stay behind, and why.
+- **Keep the assignee right on every issue: it's what separates this work from anything else that uses the tracker,** such as an unattended loop like ralph, which builds and merges whatever is under its own name. These sessions' issues are only ever under those two names. One under any other belongs to someone else: don't start, change, close or count it, and leave it out when a list shows it. Never put one of ours under another name except to hand over.
+- **Handing over is one step, at the end, and only when I ask and name who it goes to.** Saying the rest will be done elsewhere later isn't asking. First let every open session finish, merged and closed. Then check every released issue, because whoever takes it can't ask. All of this has to be in it:
+  - its text says what's wanted now, with nothing left undecided and no notes beside it
+  - a numbered done list, and its model
+  - what it waits on, set as a dependency
+  - the path and merge commit of any agreed drawing
+
+  Take one that falls short back to `session-task`, and one that needs me or a check by hand, or that waits on one staying behind. Move all the rest to the assignee I named, in one go, and check that none is left under `session-loop`. Tell me what moved, and what stayed behind and what each lacks.
 - Change an issue as its holder: `--actor session-task` or `--actor session-loop`.
 - The label `needs-user` means it waits on my answer, and `design` that it's a drawing to agree with me. Neither is triage's to write up.
 - **A question for me is written in its issue, with when I was asked.** Look there before asking: a summary of your conversation can make an old question look new. Once asked, it's listed in reports as waiting, and not put to me again.
@@ -33,10 +38,9 @@ Beads (`bd`) is the one list of what's open.
 | Make one wait on another, or no longer | `bd dep add <this> <waits on that>` / `bd dep remove <this> <waits on that>` |
 | Give it a priority | `bd update <id> -p <0-4>` |
 | Say it waits on me, or no longer does | `bd update <id> --add-label needs-user` / `--remove-label needs-user` |
-| Change its text | `bd update <id> -d "<text>" --acceptance "<numbered list>"` |
+| Change its text | `bd update <id> -d "<text>" --acceptance "<numbered list>"`, and `--clear-notes` once what's true in its notes is in the text |
 | Release it | `bd update <id> -a session-loop --actor session-task --set-metadata model=<sonnet or opus>`, and `--set-metadata effort=high` if it needs it |
-| Hand a released one to ralph, at the handover only | `bd update <id> -a ralph-loop --actor session-loop` |
-| Take one back from ralph, only when I say and the loop is stopped | `bd update <id> -a session-loop --actor ralph-loop` |
+| Hand a released one over, at the handover only | `bd update <id> -a <assignee> --actor session-loop` |
 | Start it, or put it back | `bd update <id> --actor session-loop --status in_progress` / `--status open` |
 | Mark its session blocked, or moving again | `bd update <id> --actor session-loop --add-label stuck` / `--remove-label stuck` |
 | Close it, once its merge is confirmed | `bd close <id> --actor session-loop --reason "<merge commit>"` |

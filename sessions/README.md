@@ -36,7 +36,7 @@ It can only do that if its session, and those it starts, don't stop to ask you f
 
 Even then, the desktop app can refuse to start a session on a turn you didn't begin. The master tells you what's ready, and any message from you lets it start.
 
-If the project also runs the ralph loop, use one at a time. Work through big ideas and designs with these sessions. When you're done, tell the master to hand over: once every open session has finished, it moves what's left and fully written up to ralph, and tells you what stays behind. Then start the loop. Until then the two are kept apart by assignee: these sessions' issues are under `session-task` and `session-loop`, and ralph only takes its own.
+Anything else that uses the same tracker, such as an unattended ralph loop, is kept apart by assignee. These sessions only use `session-task` (raised) and `session-loop` (released), and leave every other issue alone. To pass on what's left when you've finished with them, tell the master to hand over and name the assignee it goes to. Every open session finishes first. Only issues that can be built from their own text are passed on, and the master tells you what stayed behind and what it lacks.
 
 ## Which model does the work
 
@@ -63,6 +63,7 @@ The first time Claude asks to use each one, choose **Always allow**: that covers
 | `sessions/guard` | Stops a build, design or gate session from running Beads |
 | `sessions/keep-going` | Sends the master back to work while there's a free place and something to build. `off` pauses it, `on` resumes |
 | `sessions/file` | Files something new in the tracker, from any session |
+| `sessions/spec` | Writes what was agreed into an issue that isn't released yet, from a design session |
 | `sessions/brief <role>` | Prints a role's instructions from the latest main, with the platform's added if the project has one |
 | `sessions/check` | What the gate runs: `checks.sh`, unless only documents changed |
 | `sessions/roles/` | The instructions themselves. `all.md` goes to every role |

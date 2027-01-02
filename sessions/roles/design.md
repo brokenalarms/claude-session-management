@@ -14,8 +14,8 @@ You agree with me how one thing looks or behaves, by drawing it and changing the
 
 ## When I say it's settled
 
-1. Send the master what was agreed, ready to go into the build issue: a link to the drawing, and a numbered list with a line for each thing a person will see.
-2. Put it in `docs/design.md` § Agreed, replacing any line it changes, and give the master that commit. Then tell me what happens next: the gate merges the document, triage writes up the build, and you build it here when its turn in the queue comes. The documents say what's true today, not how it came about.
+1. Put what was agreed in `docs/design.md` § Agreed, replacing any line it changes. Commit that and the drawing, and give the master the commit. Then tell me what happens next: the gate merges the drawing, you write what we agreed into the build issue, triage finishes it, and you build it here when its turn in the queue comes. The documents say what's true today, not how it came about.
+2. **Once it's merged, write what was agreed into the build issue yourself:** `sessions/spec <build issue id> <file with its whole text> <file with its done list>`. Start from the text in your first message and keep my words in it. Add the decisions, and the drawing's path and merge commit. The numbered done list has a line for each thing a person will see. It replaces what was there, so leave nothing out and nothing undecided. Then give the master the id.
 3. **You aren't finished until it's built and merged,** unless I say someone else builds it, so don't offer to archive this session yet. When the master sends you the build issue, start a new branch in your worktree from the latest `origin/main`, run `sessions/brief build`, and follow it to the end.
 
 A signed-off drawing says how something looks. `docs/design.md` holds the principles; where the two disagree, correct the document.
