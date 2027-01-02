@@ -75,7 +75,7 @@ yes "it's in the project's own list, for triage" '"assignee": "session-task"' "$
 yes "labelled as not written up" '"not-ready"' "$shown"
 yes "at the priority given" '"priority": 1' "$shown"
 grep -qF -- "$(sed 's/"/\\"/g' <<<"$words")" <<<"$shown"; ok "with the words as they were said" $?
-drawing=$(bd create "A drawing" -a session-task -l not-ready,design --silent)
+drawing=$(bd create "A drawing" -a session-task -l not-ready --silent); bd update "$drawing" --add-label design >/dev/null
 listed=$(bd ready --assignee session-task --sort hybrid --exclude-label needs-user,design)
 yes "triage's list has it" "$id" "$listed"
 no "and not the drawing" "$drawing" "$listed"
@@ -91,6 +91,11 @@ shown=$(bd show "$id" --json)
 grep -qF 'Keep \"this\"' <<<"$shown" && grep -qF '`that`: $HOME' <<<"$shown"; ok "the text is as it was written" $?
 grep -qF "1. One\\n2. It's two" <<<"$shown"; ok "and so is the done list" $?
 ! grep -q 'no $HOME' <<<"$shown"; ok "the old text is gone" $?
+bd update "$drawing" --actor session-task --status in_progress >/dev/null
+(cd "$tmp/plain-work" && sessions/spec "$drawing" "$tmp/text" "$tmp/done" >/dev/null); ok "a design session can write up the issue it has started" $?
+bd update "$drawing" -a session-loop --remove-label not-ready --remove-label design --actor session-task >/dev/null; ok "and it's released without being put back" $?
+yes "still started, now as a build" "$drawing" "$(bd list --assignee session-loop --status in_progress --limit 0)"
+bd close "$drawing" --actor session-loop --reason built >/dev/null
 bd update "$id" -a session-loop --actor session-task >/dev/null
 ! sessions/spec "$id" "$tmp/text" "$tmp/done" >/dev/null 2>&1; ok "a released one is refused" $?
 bd update "$id" -a session-task --actor session-loop >/dev/null

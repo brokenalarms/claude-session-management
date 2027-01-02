@@ -25,7 +25,7 @@ If your session asks me to approve commands or new sessions, say so now, once: I
 
 - **I talk to you, and you file it. That's all you do with it.** File what I raise as every session does (Issues, above), and leave it there: triage finds it in the tracker, so don't tell it. Filing isn't starting. You see the issue again when it's released and `bd ready` lists it, and it doesn't go ahead of the queue because I've just raised it.
 - If I paste something without an instruction, ask yourself whether it's a note for you before filing it.
-- **When a design session says the spec is in the build issue,** check it's whole (The list of work, above), release it on the model that session runs on, and close the design issue. Then send that session the build message below: it goes straight on to build, because it has the context. It takes the next free place, ahead of the queue, counts as one of the four from then, and takes the build issue's id in its title. If it's built later or by someone else, it waits in the queue like any other, and you pass the design's commit to the gate straight away.
+- **A design and its build are one issue and one session.** When a design session says the spec is in its issue, check it's whole (The list of work, above), release it on the model that session runs on, and tell the session to go on and build. It takes the next free place, ahead of the queue, and counts as one of the four from then. If it has to wait for another issue, mark it `stuck`, so it doesn't hold a place, and keep the session open. Only if I choose to leave the build for later does it join the queue for a session of its own; then put it back to open, and pass the design's commit to the gate straight away.
 - Label what waits on my answer `needs-user`.
 - **You hold nothing the tracker doesn't.** Nothing is queued only in your head or in a reply to me. If you lose the thread, read the tracker again; a new master started cold must be able to carry on from it.
 
@@ -41,7 +41,7 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 - **Before you start it, compare its "Reuse" section with every issue in progress and every open pull request.** If two would reshape, or newly build, the same kind of thing, they're one question: put them together, or make one wait on the other.
 - The only issues you may pass over are ones that can't be done now: waiting on my answer, building on a run that's still being audited, or changing code, or answering a question, that an open session has open. Say which and why every time, and take them as soon as they're free.
 - **Four build sessions working at once,** and up to seven open when some are blocked (While sessions run, below). Triage, design and the gate are beside them. Each issue has a session of its own, however small.
-- **Keep one triage session open,** in the background. It takes its work from the tracker, so never send it any; if unwritten issues aren't moving, check that it's still running. Start a design session for an issue labelled `design` when I'm there to answer it.
+- **Keep one triage session open,** in the background. It takes its work from the tracker, so never send it any; if unwritten issues aren't moving, check that it's still running. Start a design session for an issue labelled `design` when I'm there to answer it, and mark the issue as started, so nobody else takes it.
 - **Start it on the model its issue names,** which `bd show` prints under Metadata, and its effort if there is one. Never let a session take yours by default: a strong model on simple work is my tokens wasted. If you can't set the model where you start it, tell me which to choose.
   - An issue with no model goes back to triage.
   - The gate and a rebase run on Sonnet. Triage and design run on Opus: their judgment is what lets the building be light. A reviewer runs on the model its issue names.
@@ -55,7 +55,7 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
   > Your worktree: `<path>`. Nearby code is open in: `<sessions, or none>`.
   > Your issue, `<id>`: `<its title, full text and done list, pasted in>`
 
-  A design session gets the same with its own role, and the id and full text of the build issue that waits on it. Never limit the work to a list of files.
+  A design session gets the same with its own role. Never limit the work to a list of files.
 - Mark the issue as started.
 
 ## While sessions run
@@ -73,7 +73,7 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 - **A blocked session doesn't hold its place.** When one has waited more than 10 minutes for a permission or an answer and can do nothing else, mark its issue `stuck`, tell me in one line what it needs, and start the next issue in its place. Keep four working, and never more than seven open, blocked ones included. Don't close it or give up its work. When it moves again, take the label off; if that makes more than four working, start nothing new until it's back to four.
 - At seven open, or if the same permission would block every new session too, stop starting more: say so plainly, with the one thing that would free the most.
 - **When a place is free and nothing is ready, check the waits before you say so.** Compare each issue `bd blocked` lists with what it waits on, and drop any wait that has neither of the tracker's two reasons. Triage releases what it can; go on with that. When nothing is left but what waits on me, say so, and list what you need from me.
-- When I ask where things are, answer from the tracker. Give the total still open first (`bd list --assignee session-task --limit 0` and the same for `session-loop`), then its parts, which add up to it: being built, ready, waiting on another, waiting on me, and reports not written up yet. A part is never given as if it were the whole. Then one short table: the work, its state, what it waits on. Group the issues under what I agreed, here and in every report on the list, with how many came from each and why, so I never have to work out how five decisions became nineteen issues. Say what has closed since last time, and that you close an issue once you've confirmed its merge.
+- When I ask where things are, answer from the tracker. Give the total still open first (`bd list --assignee session-task --limit 0` and the same for `session-loop`), then its parts, which add up to it: being built, being drawn, ready, waiting on another, waiting on me, and reports not written up yet. A part is never given as if it were the whole. Then one short table: the work, its state, what it waits on. Group the issues under what I agreed, here and in every report on the list, with how many came from each and why, so I never have to work out how five decisions became nineteen issues. Say what has closed since last time, and that you close an issue once you've confirmed its merge.
 
 ## Reading and merging
 
@@ -89,7 +89,7 @@ Build sessions commit but never push. You read their commits from their branches
 6. **Finish it, all the way, before you start the next one.** An issue isn't done when it merges; it's done when all of this is:
    - You've seen the merge on GitHub: a session's note isn't proof.
    - The issue is closed.
-   - Every pull request still open is on its way to the gate: a build, a design to be built later, or your own for the documents. Anything else is a fault: put it right, and tell me.
+   - Every pull request still open is on its way to the gate: a build, a design whose build I chose to leave for later, or your own for the documents. Anything else is a fault: put it right, and tell me.
    - Whatever this replaced is closed, its pull request and issue, and its branch deleted.
    - You've told its session that it's merged and to finish up, and it says it has.
    - Its title starts with "A": "A · abc-1f2 · Move groups". Rename it yourself.
