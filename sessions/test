@@ -191,6 +191,8 @@ case "$1" in
     list) python3 -c 'import json, sys
 print(json.dumps({"devices": {"iOS": [dict(zip(("udid", "name"), l.rstrip("\n").split(" ", 1))) for l in open(sys.argv[1])]}}))' "$FAKE/devices" ;;
     create) id="ID-$(($(wc -l <"$FAKE/devices") + 1))"; echo "$id $2" >>"$FAKE/devices"; echo "$id" ;;
+    rename) [ ! -e "$FAKE/no-rename" ] || exit 1
+        awk -v id="$2" -v name="$3" '$1 == id { print id " " name; next } { print }' "$FAKE/devices" >"$FAKE/new" && mv "$FAKE/new" "$FAKE/devices" ;;
     listapps) echo '{"com.me.app":{"ApplicationType":"User"},"com.apple.x":{"ApplicationType":"System"}}' ;;
 esac
 X
@@ -206,25 +208,32 @@ X
 printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/open"
 chmod +x "$tmp/bin/"*; export PATH="$tmp/bin:$PATH"
 sim=sessions/platforms/ios/simulator
-! $sim take a-0 >/dev/null 2>&1; ok "nothing to lend before the pool is made" $?
+! $sim take a-0 Zero >/dev/null 2>&1; ok "nothing to lend before the pool is made" $?
 $sim pool >/dev/null; $sim pool >/dev/null
 [[ $(grep -c '^create' "$FAKE/log") -eq 7 ]]; ok "the pool is seven, and made once" $?
 ! grep -q 'bootstatus ID-5' "$FAKE/log"; ok "only the first four are started" $?
-[[ "$($sim take a-1)" == ID-1 && "$($sim take a-1)" == ID-1 ]]; ok "an issue keeps its simulator" $?
-[[ "$(cd "$tmp/phone-work" && $sim take a-2)" == ID-2 ]]; ok "another worktree gets a different one" $?
-for n in 3 4 6 7 8; do $sim take a-$n >/dev/null; done
+[[ "$($sim take a-1 "Move groups")" == ID-1 && "$($sim take a-1 "Move groups")" == ID-1 ]]; ok "an issue keeps its simulator" $?
+[[ "$(cd "$tmp/phone-work" && $sim take a-2 "It's (new) & \"odd\"")" == ID-2 ]]; ok "another worktree gets a different one" $?
+grep -qxF 'ID-1 a-1 · Move groups (My App 1)' "$FAKE/devices"; ok "it's named after its issue" $?
+grep -qxF "ID-2 a-2 · It's (new) & \"odd\" (My App 2)" "$FAKE/devices"; ok "whatever is in the title" $?
+$sim pool >/dev/null; [[ $(wc -l <"$FAKE/devices") -eq 7 ]]; ok "a renamed one is still in the pool" $?
+! $sim take a-3 >/dev/null 2>&1; ok "it isn't lent without a title" $?
+for n in 3 4 6 7 8; do $sim take a-$n "Number $n" >/dev/null; done
 : >"$FAKE/log"; $sim rest a-1 >/dev/null; yes "a blocked session's is shut down" 'shutdown ID-1' "$(cat "$FAKE/log")"
 yes "and still lent" '^ID-1 .* a-1$' "$($sim list)"
 : >"$FAKE/log"; $sim give-back a-8 >/dev/null; yes "an extra one is shut down when it's given back" 'shutdown ID-7' "$(cat "$FAKE/log")"
-$sim take a-8 >/dev/null
-! $sim take a-5 >/dev/null 2>&1; ok "an eighth waits" $?
+$sim take a-8 Eight >/dev/null
+! $sim take a-5 Five >/dev/null 2>&1; ok "an eighth waits" $?
 yes "list shows who has which" '^ID-2  My App 2  a-2$' "$($sim list)"
 : >"$FAKE/log"; $sim give-back a-2 >/dev/null; ok "one is given back" $?
+grep -qxF 'ID-2 My App 2' "$FAKE/devices"; ok "and has its own name back" $?
 yes "its app is deleted" 'uninstall ID-2 com.me.app' "$(cat "$FAKE/log")"
 no "iOS's own apps aren't, and it stays on" 'com.apple|shutdown|^delete' "$(cat "$FAKE/log")"
-[[ "$($sim take a-5)" == ID-2 ]]; ok "the next issue gets the same one" $?
+[[ "$($sim take a-5 Five)" == ID-2 ]]; ok "the next issue gets the same one" $?
 : >"$FAKE/log"; $sim give-back a-5 --erase >/dev/null
-[[ "$(grep -v '^list' "$FAKE/log" | cut -d' ' -f1 | tr '\n' ' ')" == 'shutdown erase bootstatus ' ]]; ok "erasing starts it again" $?
+[[ "$(grep -v '^list' "$FAKE/log" | cut -d' ' -f1 | tr '\n' ' ')" == 'shutdown erase bootstatus rename ' ]]; ok "erasing starts it again, then puts its name back" $?
+touch "$FAKE/no-rename"; [[ "$($sim take a-9 Nine 2>/dev/null)" == ID-2 ]]; ok "one that can't be renamed is still lent" $?
+rm "$FAKE/no-rename"
 yes "start says it's ready" 'ID-1 is ready' "$($sim start ID-1)"
 ! $sim start booted >/dev/null 2>&1; ok "one that isn't the project's is refused" $?
 echo 'IOS_BUILD_ARGS=(-one "two words")' >>project.conf
