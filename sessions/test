@@ -24,6 +24,7 @@ yes "setup lists a file it left alone" 'AGENTS.md' "$out"
 grep -q '^# Plain Thing' README.md; ok "the kit's README gives way" $?
 ! grep -rq '@NAME@' README.md CLAUDE.md docs; ok "the name is filled in everywhere" $?
 ! sessions/setup Again >/dev/null 2>&1; ok "setup refuses to run twice" $?
+yes "with no GitHub repository, it says how to have merged branches deleted" 'gh repo edit <owner/repo> --delete-branch-on-merge' "$out"
 apple='ios|iphone|simulator|xcode|swift'
 no "nothing outside sessions/ mentions iOS" "$apple" "$(cat project.conf checks.sh CLAUDE.md README.md .gitignore docs/*)"
 no "CLAUDE.md doesn't teach Beads" 'beads|\bbd\b' "$(cat CLAUDE.md)"
@@ -38,7 +39,7 @@ for role in master triage design build review gate audit; do
     no "$role: no iOS" "$apple" "$out"
     case $role in
         master | triage) yes "$role: has the tracker" 'bd create' "$out" ;;
-        *) no "$role: isn't told about the tracker" 'beads|bd |ralph|session-(task|loop)' "$out" ;;
+        *) no "$role: isn't told about the tracker" 'beads|bd |session-(task|loop)' "$out" ;;
     esac
 done
 ! sessions/brief nobody >/dev/null 2>&1; ok "an unknown role is refused" $?
@@ -63,14 +64,69 @@ done
 for command in 'git status' 'ls abd bd.txt' 'cat .beads/x'; do guard "$tmp/plain-work" "$command"; ok "build can run: $command" $?; done
 guard "$tmp/plain" 'bd ready'; ok "the master can run bd" $?
 
+echo "== Filing something new"
+guard "$tmp/plain-work" "sessions/file 'A fault' 2"; ok "build can run: sessions/file" $?
+cd "$tmp/plain-work" || exit 1
+words='It said "no $HOME", didn'"'"'t `save`: /tmp/shot 1.png'
+id=$(sessions/file "It's lost" 1 <<<"$words"); ok "a build session files one from its worktree" $?
+cd "$tmp/plain" || exit 1
+shown=$(bd show "$id" --json 2>&1)
+yes "it's in the project's own list, for triage" '"assignee": "session-task"' "$shown"
+yes "labelled as not written up" '"not-ready"' "$shown"
+yes "at the priority given" '"priority": 1' "$shown"
+grep -qF -- "$(sed 's/"/\\"/g' <<<"$words")" <<<"$shown"; ok "with the words as they were said" $?
+drawing=$(bd create "A drawing" -a session-task -l not-ready --silent); bd update "$drawing" --add-label design >/dev/null
+listed=$(bd ready --assignee session-task --sort hybrid --exclude-label needs-user,design)
+yes "triage's list has it" "$id" "$listed"
+no "and not the drawing" "$drawing" "$listed"
+! sessions/file "No words" 2 </dev/null >/dev/null 2>&1; ok "one with no words is refused" $?
+! sessions/file "No priority" <<<x >/dev/null 2>&1; ok "one with no priority is refused" $?
+
+echo "== Writing what was agreed into an issue"
+words='Keep "this" & `that`: $HOME'
+printf '%s\n' "$words" >"$tmp/text"; printf '1. One\n2. It'"'"'s two\n' >"$tmp/done"
+guard "$tmp/plain-work" "sessions/spec $id text done"; ok "the guard lets it run" $?
+(cd "$tmp/plain-work" && sessions/spec "$id" "$tmp/text" "$tmp/done" >/dev/null); ok "it's written from a worktree" $?
+shown=$(bd show "$id" --json)
+grep -qF 'Keep \"this\"' <<<"$shown" && grep -qF '`that`: $HOME' <<<"$shown"; ok "the text is as it was written" $?
+grep -qF "1. One\\n2. It's two" <<<"$shown"; ok "and so is the done list" $?
+! grep -q 'no $HOME' <<<"$shown"; ok "the old text is gone" $?
+bd update "$drawing" --actor session-task --status in_progress >/dev/null
+(cd "$tmp/plain-work" && sessions/spec "$drawing" "$tmp/text" "$tmp/done" >/dev/null); ok "a design session can write up the issue it has started" $?
+bd update "$drawing" -a session-loop --remove-label not-ready --remove-label design --actor session-task >/dev/null; ok "and it's released without being put back" $?
+yes "still started, now as a build" "$drawing" "$(bd list --assignee session-loop --status in_progress --limit 0)"
+bd close "$drawing" --actor session-loop --reason built >/dev/null
+bd update "$id" -a session-loop --actor session-task >/dev/null
+! sessions/spec "$id" "$tmp/text" "$tmp/done" >/dev/null 2>&1; ok "a released one is refused" $?
+bd update "$id" -a session-task --actor session-loop >/dev/null
+
+echo "== A report under the wrong assignee"
+skip=not-ready
+bd update "$id" -a session-loop --actor session-task >/dev/null
+no "isn't in the queue" "$id" "$(bd ready --assignee session-loop --exclude-label $skip --sort hybrid)"
+no "or the handover's list" "$id" "$(bd list --assignee session-loop --exclude-label $skip --limit 0)"
+bd update "$id" --remove-label not-ready --actor session-loop >/dev/null
+yes "and is in both once it's written up: the queue" "$id" "$(bd ready --assignee session-loop --exclude-label $skip --sort hybrid)"
+yes "and the handover's list" "$id" "$(bd list --assignee session-loop --exclude-label $skip --limit 0)"
+bd update "$id" -a session-task --add-label not-ready --actor session-loop >/dev/null
+grep -rhE 'bd (ready|list) --assignee session-loop' "$kit/roles" "$kit/keep-going" | grep -oE 'bd ready --assignee session-loop( --exclude-label [a-z,-]+)?' | grep -qv -- "--exclude-label $skip"
+[[ $? -ne 0 ]]; ok "every queue command in the kit leaves them out" $?
+
+echo "== Assignees"
+named=$(grep -rhoE --exclude=test -- '(-a|--assignee|--actor) +[<a-z][^ `"|)]*( assignee>)?' "$kit" | sed -E 's/^[^ ]+ +//' | sort -u)
+yes "the kit's two are found" '^session-loop$' "$named"
+others=$(grep -vxE 'session-task|session-loop|<assignee>|<its assignee>' <<<"$named")
+[[ -z "$others" ]]; ok "the kit names no other assignee${others:+: $others}" $?
+
 echo "== Keeping the master going"
 cd "$tmp/plain" || exit 1
 stop() { (cd "$1" && printf '{"session_id":"%s","stop_hook_active":%s}' "$2" "$3" | sessions/keep-going 2>&1); }
 printf '{"session_id":"m-1","tool_input":{"command":"sessions/brief master"}}' | sessions/guard
 stop "$tmp/plain" m-1 false >/dev/null; ok "it may stop when nothing is released" $?
-bd create "Ralph's" -a ralph-loop --silent >/dev/null
-stop "$tmp/plain" m-1 false >/dev/null; ok "ralph's released issues aren't the master's" $?
+bd create "Not ours" -a someone-else --silent >/dev/null
+stop "$tmp/plain" m-1 false >/dev/null; ok "an issue under another assignee isn't the master's" $?
 for n in 1 2 3 4 5; do bd create "Issue $n" -a session-loop --silent >>"$tmp/ids"; done
+bd create "Mislabelled" -a session-loop -l not-ready --silent >/dev/null
 bd create "Raised only" -a session-task --silent >/dev/null
 out=$(stop "$tmp/plain" m-1 false); [[ $? -eq 2 ]]; ok "it's sent back while places are free" $?
 yes "and told what's there" '5 released and ready, 0 of 4 build places working, 0 blocked' "$out"
@@ -99,6 +155,20 @@ yes "checks.sh is told what changed" 'code.py' "$out"
 yes "the last line says so" '^All checks passed\.$' "$out"
 echo y >>code.py
 ! sessions/check >/dev/null; ok "uncommitted changes are refused" $?
+
+echo "== A project on GitHub"
+mkdir "$tmp/gh"
+printf '#!/bin/sh\necho "$*" >>"%s"\n[ ! -e "%s" ]\n' "$tmp/gh/log" "$tmp/gh/fail" >"$tmp/gh/gh"; chmod +x "$tmp/gh/gh"
+n=0
+for url in https://github.com/me/thing.git git@github.com:me/thing.git https://github.com/me/thing; do
+    (project "hosted$n"; git remote add origin "$url"; PATH="$tmp/gh:$PATH" sessions/setup Thing) >"$tmp/out" 2>&1
+    yes "merged branches are deleted: $url" 'GitHub now deletes each branch of me/thing ' "$(cat "$tmp/out")"
+    n=$((n + 1))
+done
+[[ "$(sort -u "$tmp/gh/log")" == 'repo edit me/thing --delete-branch-on-merge' ]]; ok "gh is asked for that and nothing else" $?
+touch "$tmp/gh/fail"
+(project unhosted; git remote add origin https://github.com/me/thing; PATH="$tmp/gh:$PATH" sessions/setup Thing) >"$tmp/out" 2>&1; ok "setup still works when gh can't" $?
+yes "and gives the command" 'gh repo edit me/thing --delete-branch-on-merge' "$(cat "$tmp/out")"
 
 echo "== An iOS project"
 project phone

@@ -6,17 +6,17 @@ Open a session in the project and say "you're the master session". It starts the
 
 | Role | What it does | What it never does |
 |---|---|---|
-| `master` | Files what you raise, starts sessions from the queue, reads their work | Writes code |
-| `triage` | Reads the code and writes each issue so it can be built cold, then releases it | Changes code |
-| `design` | Draws a change with you, round by round, until you agree it | Builds it |
+| `master` | Files what you raise, starts sessions from the queue, reads their work | Writes code, or reads it to write an issue up |
+| `triage` | In the background, takes each new issue from the tracker, reads the code, writes it up so it can be built cold, then releases it | Changes code |
+| `design` | Draws a change with you, round by round, until you agree it, then builds it as a build session does | Builds before you agree it |
 | `build` | Builds one issue, and tries it | Pushes, or runs the full checks |
 | `review` | Checks the issue is done, that nothing already did it, and that a new developer could find it | Sees the master's opinion first |
 | `audit` | Only after a long unattended run, at a sign of drift, or when you ask: reads one area, or all the run built, for things built twice, undone or not finished, and layout a new developer couldn't follow | Changes code: what it finds becomes issues |
 | `gate` | Rebases, runs the checks once, pushes and merges | Writes or fixes anything |
 
-Only the master and triage know about Beads. The others are given an issue's text and report back; a hook blocks `bd` in their worktrees.
+Only the master and triage know about Beads. The others are given an issue's text and report back; a hook blocks `bd` in their worktrees. Any session can file something new with `sessions/file`, so tell whichever one you're in.
 
-An issue's path: you raise it → the master files it → (if it changes how something looks, `design` agrees it with you) → `triage` writes it up and releases it → `build` → the master and `review` read it → `gate` merges it.
+An issue's path: you raise it → the master files it → `triage` takes it from the tracker → `triage` writes it up and releases it → the master starts it from the queue → `build` → the master and `review` read it → `gate` merges it. If it changes how something looks, a `design` session agrees it with you first, writes the finished design into the same issue, and builds it. It's finished only when that's merged, so don't archive it before its title starts with "A". A design merges before its build only if you choose to leave the build for later.
 
 ## Leaving it to work
 
@@ -36,7 +36,7 @@ It can only do that if its session, and those it starts, don't stop to ask you f
 
 Even then, the desktop app can refuse to start a session on a turn you didn't begin. The master tells you what's ready, and any message from you lets it start.
 
-If the project also runs the ralph loop, the two don't take each other's work: these sessions build what's assigned to `session-loop`, and ralph what's assigned to `ralph-loop`. Tell the master which issues are ralph's.
+Anything else that uses the same tracker, such as an unattended ralph loop, is kept apart by assignee. These sessions only use `session-task` (a report, labelled `not-ready` until it's written up) and `session-loop` (its spec is finished and it's ready to build), and leave every other issue alone. To pass on what's left when you've finished with them, tell the master to hand over and name the assignee it goes to. Every open session finishes first. The master closes any issue that's no longer needed, passes on the rest, and tells you which reports stayed behind.
 
 ## Which model does the work
 
@@ -44,7 +44,7 @@ Triage puts a model on each issue, and the master starts the session on it. Most
 
 ## How things stay in one place
 
-The shape is settled before the building. Triage looks at where each piece of work belongs and whether the code is ready to take it; if it isn't, reshaping it comes first, in the same issue. Clean-up that's unrelated to the work is filed at low priority, and one build place is kept for whatever has waited longest, so it gets done.
+The shape is settled before the building. Triage looks at where each piece of work belongs and whether the code is ready to take it; if it isn't, reshaping it comes first, in the same issue. Clean-up in the code an issue changes is part of that issue. Anything else is filed at low priority, and one build place is kept for whatever has waited longest, so it gets done.
 
 Two lists in the repository hold what the project already has: `docs/architecture.md` (which function answers each question) and `docs/design.md` (which component does each job). Triage names what to reuse in each issue, the master compares that with everything else in progress, the build session works from it, and review searches again only for what a change adds that triage didn't foresee. A second copy or an out-of-date list goes back. The gate merges nothing without the review's answer. None of it depends on one session's memory, so restart the master whenever it gets long.
 
@@ -62,6 +62,8 @@ The first time Claude asks to use each one, choose **Always allow**: that covers
 | `checks.sh` | The project's own checks: tests, lint, build |
 | `sessions/guard` | Stops a build, design or gate session from running Beads |
 | `sessions/keep-going` | Sends the master back to work while there's a free place and something to build. `off` pauses it, `on` resumes |
+| `sessions/file` | Files something new in the tracker, from any session |
+| `sessions/spec` | Writes what was agreed into an issue that isn't released yet, from a design session |
 | `sessions/brief <role>` | Prints a role's instructions from the latest main, with the platform's added if the project has one |
 | `sessions/check` | What the gate runs: `checks.sh`, unless only documents changed |
 | `sessions/roles/` | The instructions themselves. `all.md` goes to every role |

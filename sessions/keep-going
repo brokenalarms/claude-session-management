@@ -22,7 +22,7 @@ command -v bd >/dev/null || exit 0
 
 # Each issue has one "priority" at the top level of its entry, four spaces in.
 count() { grep -c '^    "priority":' || true; }
-ready=$(bd ready --assignee session-loop --limit 0 --json 2>/dev/null | count)
+ready=$(bd ready --assignee session-loop --exclude-label not-ready --limit 0 --json 2>/dev/null | count)
 open=$(bd list --assignee session-loop --status in_progress --limit 0 --json 2>/dev/null | count)
 working=$(bd list --assignee session-loop --status in_progress --exclude-label stuck --limit 0 --json 2>/dev/null | count)
 [[ "$ready" -gt 0 && "$working" -lt "$places" && "$open" -lt "$most" ]] || exit 0

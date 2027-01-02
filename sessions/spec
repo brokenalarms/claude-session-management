@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Replaces the text and the done list of an issue that isn't released yet. For a design session,
+# which can't run the tracker itself, to write what was agreed straight into its own issue.
+# The words come from files, so that quotes and symbols in them arrive as they were written.
+#   sessions/spec <issue id> <file with the whole text> <file with the numbered done list>
+set -euo pipefail
+[[ $# -eq 3 && -s "$2" && -s "$3" ]] \
+    || { echo "Usage: sessions/spec <issue id> <file with the whole text> <file with the numbered done list>" >&2; exit 2; }
+# The issue's own fields are four spaces in; those of issues linked to it are further.
+issue=$(bd show "$1" --json)
+grep -q '^    "assignee": "session-task"' <<<"$issue" && grep -qE '^    "status": "(open|in_progress)"' <<<"$issue" \
+    || { echo "$1 is released, closed or not one of these sessions' issues, so it wasn't changed. Tell the master what should change." >&2; exit 1; }
+bd update "$1" --actor session-task --body-file "$2" --acceptance "$(cat "$3")" --quiet

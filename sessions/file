@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Files something new in the tracker, for triage to write up. Any session may run it, build sessions
+# included, which can't run the tracker itself. The words come on standard input, so that quotes and
+# symbols in them arrive as they were said. Prints the new issue's id.
+#   sessions/file "<title>" <priority, 0 to 4> <<'WORDS'
+set -euo pipefail
+usage() { echo "Usage: sessions/file \"<title>\" <priority, 0 to 4>, with the words on standard input" >&2; exit 2; }
+[[ $# -eq 2 && -n "$1" && "$2" =~ ^[0-4]$ && ! -t 0 ]] || usage
+words=$(cat)
+[[ -n "$words" ]] || usage
+printf '%s\n' "$words" | bd create --title "$1" -a session-task -l not-ready -p "$2" --body-file - --silent

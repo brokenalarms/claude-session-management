@@ -4,7 +4,7 @@ There are seven simulators, made once and reused, so I approve each only once. F
 
 - **Make the pool, once:** `sessions/platforms/ios/simulator pool`. Run it again after the Mac restarts, or if one is missing.
 - **Have me approve all seven then and there, while I'm here.** One at a time, and only after I've answered the last, run `sessions/platforms/ios/simulator start <id>` and ask for access yourself, with the tool named in the message below, and remind me to choose **Always allow**, which covers every later session; **Allow** covers only that one. Afterwards shut down the last three: `xcrun simctl shutdown <id>`.
-- **Lend one before you start a build session:** `sessions/platforms/ios/simulator take <issue id>`. It prints the simulator's id. If it says none is free, a session that needs one waits.
+- **Lend one before you start a build session,** or send a design session its build: `sessions/platforms/ios/simulator take <issue id>`. It prints the simulator's id. If it says none is free, a session that needs one waits.
 - **The simulator comes first in the session's first message,** before the brief, so that any permission I have to give is asked for at the very start and nothing later needs me:
 
   > First, before reading anything: ask for access to the simulator `<id>` with the tool `mcp__Claude_Code_iOS_Simulator__control`, starting with its `attach` action. Never ask for control of a Mac app. Then run `sessions/platforms/ios/simulator start <id>`, and tell me it's ready. If it's refused, carry on with what doesn't need it and ask again in three minutes, up to three times, before telling me. Then carry on with the rest of this message.
