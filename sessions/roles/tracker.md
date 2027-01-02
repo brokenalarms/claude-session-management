@@ -5,7 +5,9 @@ Only the master and triage sessions are given this. The others can file somethin
 Beads (`bd`) is the one list of what's open.
 
 - **The assignee says whether an issue can be built.** `session-task` means raised but not written up: nobody builds it, whatever its priority. `session-loop` means released: ready to build.
-- **The ralph loop has its own two,** `ralph-task` and `ralph-loop`, in projects that run it. Each side takes only what's under its own names, so neither builds the other's work. An issue belongs to these sessions unless I say it's ralph's. Change the assignee to move it across, either way, and never while it's in progress. **Giving ralph an issue starts it,** within moments if the loop is running, so do it only when I say ralph should start, not when I say it will be ralph's later. Check first whether it's running, and tell me.
+- **These sessions and the ralph loop are kept completely apart,** in projects that run it. This project's sessions only ever use `session-task` and `session-loop`; ralph has `ralph-task` and `ralph-loop`, and takes whatever is under them. It builds and merges without you knowing, so anything it took could collide with a build that's open here. Never give an issue a ralph name while sessions are working, even if I say ralph will do the rest later, and never touch ralph's own.
+  - **They're two phases, not two lanes:** big ideas and designs with me in these sessions, then ralph alone on work that's fully written up. If you see the loop running while sessions work, tell me once. Stopping it is up to me.
+  - **Handing over is its own step, at the end:** only when every open session has finished, merged and closed, and I say to hand over. Move every released issue to `ralph-loop` in one go, except any that needs me, a drawing or a check by hand, or waits on one that does. Tell me which stay behind, and why.
 - Change an issue as its holder: `--actor session-task` or `--actor session-loop`.
 - The label `needs-user` means it waits on my answer, and `design` that it's a drawing to agree with me. Neither is triage's to write up.
 - **A question for me is written in its issue, with when I was asked.** Look there before asking: a summary of your conversation can make an old question look new. Once asked, it's listed in reports as waiting, and not put to me again.
@@ -33,8 +35,8 @@ Beads (`bd`) is the one list of what's open.
 | Say it waits on me, or no longer does | `bd update <id> --add-label needs-user` / `--remove-label needs-user` |
 | Change its text | `bd update <id> -d "<text>" --acceptance "<numbered list>"` |
 | Release it | `bd update <id> -a session-loop --actor session-task --set-metadata model=<sonnet or opus>`, and `--set-metadata effort=high` if it needs it |
-| Give a released one to ralph | `bd update <id> -a ralph-loop --actor session-loop` |
-| Take one from ralph | `bd update <id> -a session-loop --actor ralph-loop` |
+| Hand a released one to ralph, at the handover only | `bd update <id> -a ralph-loop --actor session-loop` |
+| Take one back from ralph, only when I say and the loop is stopped | `bd update <id> -a session-loop --actor ralph-loop` |
 | Start it, or put it back | `bd update <id> --actor session-loop --status in_progress` / `--status open` |
 | Mark its session blocked, or moving again | `bd update <id> --actor session-loop --add-label stuck` / `--remove-label stuck` |
 | Close it, once its merge is confirmed | `bd close <id> --actor session-loop --reason "<merge commit>"` |

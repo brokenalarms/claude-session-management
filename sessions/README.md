@@ -36,7 +36,7 @@ It can only do that if its session, and those it starts, don't stop to ask you f
 
 Even then, the desktop app can refuse to start a session on a turn you didn't begin. The master tells you what's ready, and any message from you lets it start.
 
-If the project also runs the ralph loop, the two don't take each other's work: these sessions build what's assigned to `session-loop`, and ralph what's assigned to `ralph-loop`. Tell the master which issues are ralph's.
+If the project also runs the ralph loop, use one at a time. Work through big ideas and designs with these sessions. When you're done, tell the master to hand over: once every open session has finished, it moves what's left and fully written up to ralph, and tells you what stays behind. Then start the loop. Until then the two are kept apart by assignee: these sessions' issues are under `session-task` and `session-loop`, and ralph only takes its own.
 
 ## Which model does the work
 
