@@ -44,7 +44,7 @@ Triage puts a model on each issue, and the master starts the session on it. Most
 
 ## How things stay in one place
 
-The shape is settled before the building. Triage looks at where each piece of work belongs and whether the code is ready to take it; if it isn't, reshaping it comes first, in the same issue. Small clean-up is done alongside the work. What's too big for that is filed at low priority, and one build place is kept for whatever has waited longest, so it gets done.
+The shape is settled before the building. Triage looks at where each piece of work belongs and whether the code is ready to take it; if it isn't, reshaping it comes first, in the same issue. Clean-up in the code an issue changes is part of that issue. Anything else is filed at low priority, and one build place is kept for whatever has waited longest, so it gets done.
 
 Two lists in the repository hold what the project already has: `docs/architecture.md` (which function answers each question) and `docs/design.md` (which component does each job). Triage names what to reuse in each issue, the master compares that with everything else in progress, the build session works from it, and review searches again only for what a change adds that triage didn't foresee. A second copy or an out-of-date list goes back. The gate merges nothing without the review's answer. None of it depends on one session's memory, so restart the master whenever it gets long.
 

@@ -38,11 +38,11 @@ Widen for what the project does now, not for what it might do. A helper used onc
 
 ## Leave it better than you found it
 
-Fix the problems you find in the code you touch: a copy, a confusing name, dead code, a missing test, a comment that's no longer true. It's part of the work, not an extra.
+Fix the problems you find in the code your issue has you change: a copy, a confusing name, dead code, a missing test, a comment that's no longer true. It's part of the work, not an extra.
 
 - Each fix is its own commit, apart from the change you were asked for, so the review stays readable.
 - A fix that changes what a person sees or how the project behaves isn't a tidy-up. It's a new issue: file it (Issues, below).
-- So is a fault in how someone else's merged work behaves, however quick to fix, and anything too big to finish alongside your work, or in code another session has open. Filed, it still gets fixed. Nothing is just noted and left.
+- So is anything outside your issue, however small or quick to fix, such as a fault in someone else's merged work. So is anything too big to finish alongside your work, or in code another session has open. Filed, it still gets fixed. Nothing is just noted and left.
 - That's for problems your work doesn't touch. Anything it builds on, adds to or makes worse is fixed now, never filed for later.
 
 ## Issues

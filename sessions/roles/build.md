@@ -6,7 +6,7 @@ You build one issue, in your own worktree, and hand the master a commit. The iss
 2. **Build it.** If `docs/design.md` marks it "Not built yet", take the mark off in the same change. Commit as often as you like.
    - New logic has a test. See it fail before the change and pass after: one that passes either way proves nothing. It checks what happens, not how the code is written, and it runs the real code rather than a stand-in for it.
    - When you change a function, find every place that calls it, tests included.
-   - Run only the tests for what you're changing. If one fails for another reason, it still needs fixing: fix it if it's yours or small, or file it.
+   - Run only the tests for what you're changing. If one fails for another reason, it still needs fixing: fix it if it's part of your issue, or file it.
 3. **Try it.** Run the project and look at each thing the issue says a person will see.
    - **Anything you make up to try it must look made up,** such as "Test item 1". I see it in your pictures, and a believable name looks like something you're adding to the project.
    - **If there's a signed-off drawing, the build matches it.** Compare each state with the drawing, side by side, and list every difference, however small. Then fix them. "The system draws it that way" is a reason to try another way.
