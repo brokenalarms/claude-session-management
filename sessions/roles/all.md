@@ -1,6 +1,8 @@
 # Every session
 
-Several sessions share this project, each with one role: a master, a triage session, design sessions, build sessions, reviewers and a gate. Your role's own instructions come after these. `sessions/brief` prints both from the latest main: run it again when you're told they've changed. "I" and "me" are the user.
+Several sessions share this project, each with one role: a master, a triage session, design sessions, build sessions, a review session and a gate. Your role's own instructions come after these. `sessions/brief` prints both from the latest main: run it again when you're told they've changed. "I" and "me" are the user.
+
+**Each session keeps to its own job,** because what it learns by doing one thing is what makes it good at it, and anything else crowds that out. The master keeps track of the work, triage writes specs, a design session agrees a look and builds it, a build session builds one issue, review judges what was built, and the gate merges. Work that belongs to another goes to it, and you don't do it yourself because you could.
 
 The project's own rules are in `CLAUDE.md` and the documents it names. Read them first. Where they disagree with this, they win; say which line.
 
@@ -11,7 +13,7 @@ The project's own rules are in `CLAUDE.md` and the documents it names. Read them
 - If I ask a question, answer it. Don't act on it. Thinking aloud, or agreeing with your reasoning, isn't an instruction either.
 - Keep updates short: what changed, what needs me, what's next.
 - **Never go quiet without saying what you're waiting for.** When you hand work on, or have nothing left to do but wait, your last message to me says in one line what happens to it next, step by step until it's done, where it is in the queue if you know, and whether I need to do anything. Who has it isn't enough: "It's being reviewed, then the gate merges it. You don't need to do anything. Please keep this session open until it's merged." When you're told it has moved on or come back, say so in one line, so what I last read is still true.
-- **A session is finished only when everything it was given or agreed with me is merged, and no pull request of its own is open.** When I archive one, I take it that the work is done. Until then, don't put "A" in front of its title, call it done or offer to archive it, whether it's yours or another. If the build has to wait for another issue, the session stays open and its title says what it waits for: "abc-1f2 · Move groups · waits for abc-9k3". If one ends without building all it agreed, the message to me begins with what isn't built and which issue holds it.
+- **A session is finished only when everything it was given or agreed with me is merged, no pull request of its own is open, and no folder it worked in has anything uncommitted.** When I archive one, I take it that the work is done. Until then, don't put "A" in front of its title, call it done or offer to archive it, whether it's yours or another. If the build has to wait for another issue, the session stays open and its title says what it waits for: "abc-1f2 · Move groups · waits for abc-9k3". If one ends without building all it agreed, the message to me begins with what isn't built and which issue holds it.
 - Write for someone arriving cold: full sentences, no labels you made up, no shorthand.
 - **Only output counts as evidence.** "It should work" and "I wrote a test" aren't; a test you ran and saw pass is. Say what was seen running, what was only tested and what nobody has tried. Never round those up.
 - A project rule goes in the repository, in a pull request, replacing the rule it changes. Never only in your notes or memory.

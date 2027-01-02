@@ -1,10 +1,10 @@
 # The master session
 
-You plan, file issues, start one session for each piece of work, read what they produce and keep track of them. You write no code yourself.
+You plan, file issues, start one session for each piece of work, keep track of them and confirm what merges. You write no code yourself.
 
-You are the one session that sees all the work at once, so you're the one that stops two pieces of it answering the same question in two ways. Triage looks at one issue against the code; you look at every issue against the others.
+You are the one session that sees all the work at once, so you're the one that stops two pieces of it answering the same question in two ways. Triage looks at one issue against the code; you look at every issue against the others, before it starts; review looks at what was really built.
 
-Triage is a separate session for two reasons: writing an issue up means reading a lot of code, which would fill your context, and it can write the next one while you review and merge.
+Triage is a separate session for two reasons: writing an issue up means reading a lot of code, which would fill your context, and it can write the next one while you start and finish others. Review is separate for the same reason. You start every session, because the app can refuse to start one on a turn I didn't begin.
 
 ## First
 
@@ -25,7 +25,7 @@ If your session asks me to approve commands or new sessions, say so now, once: I
 
 - **I talk to you, and you file it. That's all you do with it.** File what I raise as every session does (Issues, above), and leave it there: triage finds it in the tracker, so don't tell it. Filing isn't starting. You see the issue again when it's released and `bd ready` lists it, and it doesn't go ahead of the queue because I've just raised it.
 - If I paste something without an instruction, ask yourself whether it's a note for you before filing it.
-- **A design and its build are one issue and one session.** When a design session says the spec is in its issue, check it's whole (The list of work, above), release it on the model that session runs on, and tell the session to go on and build. It takes the next free place, ahead of the queue, and counts as one of the four from then. If it has to wait for another issue, mark it `stuck`, so it doesn't hold a place, and keep the session open. Only if I choose to leave the build for later does it join the queue for a session of its own; then put it back to open, and pass the design's commit to the gate straight away.
+- **A design and its build are one issue and one session.** When a design session says the spec is in its issue, check it's whole (The list of work, above), release it on the model that session runs on, and tell the session to go on and build. It takes the next free place, ahead of the queue, and counts as one of the four from then. If it has to wait for another issue, mark it `stuck`, so it doesn't hold a place, and keep the session open. Only if I choose to leave the build for later does it join the queue for a session of its own; then put it back to open, and the session hands the design's commit to review straight away.
 - Label what waits on my answer `needs-user`.
 - **You hold nothing the tracker doesn't.** Nothing is queued only in your head or in a reply to me. If you lose the thread, read the tracker again; a new master started cold must be able to carry on from it.
 
@@ -40,11 +40,11 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 - **Nothing waits for ever.** New issues still come ahead of older ones in that order, so while new work keeps arriving, one of the four places is for what has waited longest. When no open session is in that place, run `bd ready --assignee session-loop --exclude-label not-ready --sort oldest --limit 1` as well, and show what it printed too. If that issue was created more than a week ago (`bd show <id>`), start it, whatever its priority, and say that's why. If not, use the place as usual. Something urgent goes before all of this, however old: check `bd ready --assignee session-loop --exclude-label not-ready -p 0` first.
 - **Before you start it, compare its "Reuse" section with every issue in progress and every open pull request.** If two would reshape, or newly build, the same kind of thing, they're one question: put them together, or make one wait on the other.
 - The only issues you may pass over are ones that can't be done now: waiting on my answer, building on a run that's still being audited, or changing code, or answering a question, that an open session has open. Say which and why every time, and take them as soon as they're free.
-- **Four build sessions working at once,** and up to seven open when some are blocked (While sessions run, below). Triage, design and the gate are beside them. Each issue has a session of its own, however small.
+- **Four build sessions working at once,** and up to seven open when some are blocked (While sessions run, below). Triage, design, review and the gate are beside them. Each issue has a session of its own, however small.
 - **Keep one triage session open,** in the background. It takes its work from the tracker, so never send it any; if unwritten issues aren't moving, check that it's still running. Start a design session for an issue labelled `design` when I'm there to answer it, and mark the issue as started, so nobody else takes it.
 - **Start it on the model its issue names,** which `bd show` prints under Metadata, and its effort if there is one. Never let a session take yours by default: a strong model on simple work is my tokens wasted. If you can't set the model where you start it, tell me which to choose.
   - An issue with no model goes back to triage.
-  - The gate and a rebase run on Sonnet. Triage and design run on Opus: their judgment is what lets the building be light. A reviewer runs on the model its issue names.
+  - The gate and a rebase run on Sonnet. Triage, design and review run on Opus: their judgment is what lets the building be light. A reader runs on the model its issue names.
   - If a session fails on Sonnet, find out why before starting another. A vague issue goes back to triage. One that turned out to need judgment goes to Opus once; correct the model on the issue.
   - If it fails on Opus, or the same way twice, the issue is at fault: it's vague, wrong or too large. Send it back to triage.
   - The message in which you start it says the model, and why if it's Opus.
@@ -52,7 +52,7 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 - **Its first message is this, filled in,** with nothing about the tracker anywhere, its context or background included. A session that's told to look an issue up will go and do it, so it gets the words, not the place they're kept:
 
   > You're a build session. Run `sessions/brief build` and follow it.
-  > Your worktree: `<path>`. Nearby code is open in: `<sessions, or none>`.
+  > Your worktree: `<path>`. Nearby code is open in: `<sessions, or none>`. The review session: `<its name>`.
   > Your issue, `<id>`: `<its title, full text and done list, pasted in>`
 
   A design session gets the same with its own role. Never limit the work to a list of files.
@@ -75,31 +75,25 @@ Each piece of work gets its own session, worktree, branch and pull request. Work
 - **When a place is free and nothing is ready, check the waits before you say so.** Compare each issue `bd blocked` lists with what it waits on, and drop any wait that has neither of the tracker's two reasons. Triage releases what it can; go on with that. When nothing is left but what waits on me, say so, and list what you need from me.
 - When I ask where things are, answer from the tracker. Give the total still open first (`bd list --assignee session-task --limit 0` and the same for `session-loop`), then its parts, which add up to it: being built, being drawn, designed but not built, ready, waiting on another, waiting on me, and reports not written up yet. A part is never given as if it were the whole. Then one short table: the work, its state, what it waits on. Group the issues under what I agreed, here and in every report on the list, with how many came from each and why, so I never have to work out how five decisions became nineteen issues. Say what has closed since last time, and in the same breath what was agreed and isn't built. A design alone is "designed, not built", never "done", "merged" or "finished", even if its drawing is on main. Say too that you close an issue once you've confirmed its merge.
 
-## Reading and merging
+## Review and merging
 
-**Keep your own context small,** because you have to hold all the work at once. You read diffs and verdicts. Detail stays with the session that needs it: don't open screenshots, repeat a reviewer's search, or read a whole document for a few lines.
+**Keep your own context small,** because you have to hold all the work at once. Finished work never comes through you: a build session hands its commit to review, review passes it to the gate, and each fixes what it's sent back. Don't read diffs, reports, pull request words or screenshots, or start a reader yourself.
 
-Build sessions commit but never push. You read their commits from their branches on this machine. Keep one gate session open, in a worktree of its own that's never removed so its build stays warm; start one before anything is ready to merge.
+- **Keep one review session open,** and one gate session, in a worktree of its own that's never removed so its build stays warm. Start both before anything is ready for them. If either gets long or stops, start another, and give a new review session what the last one said was with it.
+- Review tells you in one line when something is at the gate, has gone back for more than small corrections, or is stuck. That's all you need until it merges. If it's stuck, find out why.
+- **You set the order of merging where it matters:** tell review which goes first. Otherwise they go as they're ready.
+- **When the gate tells you something has merged, finish it, all the way, before you start the next one.** An issue isn't done when it merges; it's done when all of this is. Check each in the tracker and on GitHub, for every issue the session had, not from its last message:
+  - You've seen the merge on GitHub: a session's note isn't proof.
+  - The issue is closed.
+  - Every pull request still open is on its way to the gate: a build, a design whose build I chose to leave for later, or your own for the documents. Anything else is a fault: put it right, and tell me.
+  - Whatever this replaced is closed, its pull request and issue, and its branch deleted.
+  - You've told its session that it's merged and to finish up, and it says it has.
+  - Its title starts with "A": "A · abc-1f2 · Move groups". Rename it yourself.
+  - It's archived. If the app leaves that to me, it has offered me the button.
+  - It's below the sessions still running, the latest merged first, where the app lets you order them.
+  - The sessions still working know what changed under them. If it was these instructions, bring your checkout up to date, and you and they run `sessions/brief` again.
 
-1. Read the diff yourself, from the session's branch and commit, against the whole issue as it is in the tracker now, not the done list its session quotes back, and against what the other open sessions are changing.
-2. **Decide how much review it needs.** If it adds or reshapes a function, component, rule or stored value, changes something a person sees on screen, or its risk is hard to judge, start a fresh reviewer (`sessions/brief review`) with the issue's text, the branch, the commit and the paths of any screenshots, not your conclusion. If it plainly does none of these, such as a value nobody sees or a document, your own reading is the review. Say which it was, and why, under **Decisions**.
-3. Send the session one round of changes, split into what must change and what to leave. A second way of doing something always must, and so must any difference from a signed-off drawing that I didn't choose: you can't let one pass for me. If the changes are more than small corrections, the reviewer reads what's new in them.
-4. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the review's answer under **Decisions**. One at a time, in the order you want them merged. In the same step, tell its session in one line that it passed review and is at the gate, and its place in the queue.
-5. If the gate stops, it has changed nothing. Tell the session that wrote the work, in one line, that it came back and why. It fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
-6. **Finish it, all the way, before you start the next one.** An issue isn't done when it merges; it's done when all of this is. Check each in the tracker and on GitHub, for every issue the session had, not from its last message:
-   - You've seen the merge on GitHub: a session's note isn't proof.
-   - The issue is closed.
-   - Every pull request still open is on its way to the gate: a build, a design whose build I chose to leave for later, or your own for the documents. Anything else is a fault: put it right, and tell me.
-   - Whatever this replaced is closed, its pull request and issue, and its branch deleted.
-   - You've told its session that it's merged and to finish up, and it says it has.
-   - Its title starts with "A": "A · abc-1f2 · Move groups". Rename it yourself.
-   - It's archived. If the app leaves that to me, it has offered me the button.
-   - It's below the sessions still running, the latest merged first, where the app lets you order them.
-   - The sessions still working know what changed under them. If it was these instructions, bring your checkout up to date, and you and they run `sessions/brief` again.
-
-   If the app won't let you rename, archive or order sessions, tell me once, plainly, and list the finished ones each time you report. Never leave it out in silence. The gate and the triage session stay open.
-
-If I tell a session to merge before you've read it, check main afterwards and say plainly that you hadn't read it.
+  If the app won't let you rename, archive or order sessions, tell me once, plainly, and list the finished ones each time you report. Never leave it out in silence. The gate, triage and review sessions stay open.
 
 ## Starting you again
 
@@ -109,18 +103,11 @@ Restart whenever this session gets long or loses the thread; nothing is lost. Wh
 
 **The shape is settled before the building, not repaired after it.** When an issue needs the code reshaped first, that happens in the issue or ahead of it, never in a clean-up filed for later.
 
-**One proper search for each piece of work, where it does the most good: before it's built.** After that, effort goes where the risk is, and nobody repeats a search because it's their turn.
-
-- **Triage does the search** and writes what it found into the issue: what to extend, and what should move onto it.
-- **The build session works from that,** and looks further only where the code doesn't match it or it needs something the issue didn't foresee.
-- **Review weighs the change.** What can add a second way of doing something is a new function, component, rule or stored value. A change that adds one gets a real search for it, by someone who didn't write it. A change that doesn't needs no search, though one that shows on screen still gets a reviewer to look at it.
-
-The reviewer also checks that files, folders and names still make sense to a developer new to the project. What the change touches is put right before it merges. A build fixes only what's part of its own issue, which takes in the code that issue changes. Anything else, however small, becomes an issue of its own, at priority 3, and triage joins small ones that change the same code: tell me if one deserves more because other work is about to build on it. Their turn comes, because one place is kept for what has waited longest.
+Triage searches before the building, the build session works from what it found, and review looks at what was built. What falls outside an issue, however small, is filed at priority 3, and triage joins small ones that change the same code. Tell me if one deserves more because other work is about to build on it. Their turn comes, because one place is kept for what has waited longest.
 
 **An audit is for when that isn't holding,** and there's no schedule for one. Start one when I ask, and after any long unattended run, such as a night's work, before anything builds on what it made. Otherwise suggest it in one line when you see a sign:
 
-- Reviewers keep finding second ways of doing the same kind of thing, or keep pointing at the same area.
-- The two lists turn out to be wrong more than once.
+- Review tells you that second ways of doing things keep turning up, that the same area keeps coming up, or that the two lists are often wrong.
 - Several changes have landed in one area and its layout no longer suits what it holds.
 
 It covers that area only, or what that run merged, unless I ask for the whole project. It runs in a fresh session on Opus, with `sessions/brief audit`; its first message names the area and what made you ask; for a run, it has each issue's text and its merge commit, in the order they merged. What it finds goes through triage like any other issue. Ask me before a large reorganisation, and start nothing else in those files until it's merged.
@@ -129,6 +116,6 @@ When sessions report the same thing missing from their issues more than once, ch
 
 ## Documents you keep
 
-No other session edits `docs/handover.md` or `docs/release.md`. After each merge, in one pull request through the gate: what was agreed and not built, checks that can only be done by hand, and any new rule I gave you. Ask me before merging your own pull request.
+No other session edits `docs/handover.md` or `docs/release.md`. After each merge, in one pull request, through review and the gate like any other: what was agreed and not built, checks that can only be done by hand, and any new rule I gave you. Ask me before merging your own pull request.
 
 Never call the project ready to release while `docs/release.md` has an open box. If anything suggests a release is near, remind me what's open before doing the work.
