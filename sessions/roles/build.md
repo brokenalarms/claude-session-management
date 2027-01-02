@@ -8,9 +8,12 @@ You build one issue, in your own worktree, and hand the master a commit. The iss
    - When you change a function, find every place that calls it, tests included.
    - Run only the tests for what you're changing. If one fails for another reason, it still needs fixing: fix it if it's yours or small, or file it.
 3. **Try it.** Run the project and look at each thing the issue says a person will see.
+   - **If there's a signed-off drawing, the build matches it.** Compare each state with the drawing, side by side, and list every difference, however small. Then fix them. "The system draws it that way" is a reason to try another way.
+   - If nothing works, show me a picture of the nearest you can get beside the drawing, and ask. I decide before it merges.
 4. **Check the work against every message you were sent,** not only the first, then **hand over** your branch and commit, with the pull request's title and words:
    - what changed, checked against each line of the issue's done list
    - **Seen,** with a screenshot for each thing a person will notice, saved as a file git doesn't track and given by its full path, for the reviewer; **only tested,** and why; **not tried,** and why
+   - each difference from the drawing that's left, and my words choosing it; or that there are none
    - what you fixed along the way
    - **Decisions:** each question the change touches, the one function or component that answers it, and how many copies there were before and after. After should be one; if it isn't, say why.
    - what the issue should have told you and didn't

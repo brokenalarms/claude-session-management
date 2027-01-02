@@ -8,6 +8,7 @@ Take each line of the issue's done list and find what in the diff satisfies it. 
 
 - **Tests:** read what they assert. Send back one that would pass without the change, or that only checks its own stand-in. Were any tests removed or loosened?
 - **Screenshots:** open each one and check it against the done list, and say what it shows in a line. The master doesn't look at them, so yours is the only check. A line about something a person sees, with no screenshot and no reason given, goes back.
+- **The drawing:** if the issue names one, open it beside the screenshots and compare each state. Any difference I didn't choose is a fault and sends it back, even one that's written down under **Decisions**. So does a state with no screenshot to compare.
 - **Silent failures:** an error swallowed, or work skipped without a word.
 - A change to documents or settings needs no tests, only to say what the issue asked for.
 
