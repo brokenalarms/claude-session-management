@@ -5,9 +5,10 @@ Only the master and triage sessions are given this. The others can file somethin
 Beads (`bd`) is the one list of what's open.
 
 - **The assignee says whether an issue can be built.** `session-task` means raised but not written up: nobody builds it, whatever its priority. `session-loop` means released: ready to build.
-- **The ralph loop has its own two,** `ralph-task` and `ralph-loop`, in projects that run it. Each side takes only what's under its own names, so neither builds the other's work. An issue belongs to these sessions unless I say it's ralph's. Change the assignee to move it across, either way, and never while it's in progress.
+- **The ralph loop has its own two,** `ralph-task` and `ralph-loop`, in projects that run it. Each side takes only what's under its own names, so neither builds the other's work. An issue belongs to these sessions unless I say it's ralph's. Change the assignee to move it across, either way, and never while it's in progress. **Giving ralph an issue starts it,** within moments if the loop is running, so do it only when I say ralph should start, not when I say it will be ralph's later. Check first whether it's running, and tell me.
 - Change an issue as its holder: `--actor session-task` or `--actor session-loop`.
 - The label `needs-user` means it waits on my answer, and `design` that it's a drawing to agree with me. Neither is triage's to write up.
+- **A question for me is written in its issue, with when I was asked.** Look there before asking: a summary of your conversation can make an old question look new. Once asked, it's listed in reports as waiting, and not put to me again.
 - **Only I move a priority up.** The one exception is triage, while writing an issue up: if the code shows it's worse than it was filed as, or it's joined to one with more, it gets more, and the issue says why.
 
 - **Order is a dependency, never a hold.** An issue waits on another for only two reasons: it needs the other's result, such as a drawing or a function it will call, or it changes the same code. Only meeting in a file isn't one. Work that waits is released straight away; it isn't offered until its turn. Work that would merely be better later gets a lower priority, which is mine to set: suggest it.

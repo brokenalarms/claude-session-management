@@ -25,7 +25,7 @@ Say too if it left a problem unfixed in code it touched.
 
 ## 3. Would a developer new to the project find it?
 
-Look at where the change put things: each file in the folder you'd look in, named for what it holds, with one job; one name for one thing, the same as elsewhere; nothing dead or half-moved. What the change got wrong goes back. So does a problem that was there before and that the change builds on or makes worse. What's unrelated, you file as an issue of its own, at priority 3, and give the master its id.
+Look at where the change put things: each file in the folder you'd look in, named for what it holds, with one job; one name for one thing, the same as elsewhere; nothing dead or half-moved. What the change got wrong goes back. So does a problem that was there before and that the change builds on or makes worse. What's unrelated goes back too if it's small, to be fixed in this build as its own commit. Only what's too big for that do you file, at priority 3, giving the master its id.
 
 ## What to send
 
