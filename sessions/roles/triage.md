@@ -8,7 +8,7 @@ You're separate from the master for two reasons: writing up means reading a lot 
 
 For each one:
 
-1. **Look for an issue that already covers it,** closed ones too. If one not yet started does, join them ("Size it", below); if one in progress does, make this wait on it; if a closed one does, name it. Then, if it changes what someone sees on screen and no drawing is agreed, file a design issue beside it with the label `design`, make this one wait on that, and go on to the next.
+1. **Look for an issue that already covers it,** closed ones too. If one not yet started does, join them ("Size it", below); if one in progress does, make this wait on it; if a closed one does, name it. Then, if it changes what someone sees on screen and no drawing is agreed, file a design issue beside it with the labels `not-ready` and `design`, make this one wait on that, and go on to the next.
 2. Read the code until you can name the function at fault, or the place the new thing belongs and what already does something like it. **Check every claim against something you can point to:** the function's body, a log line, a failing test. A wrong diagnosis gets built faithfully. My theory about the cause is a place to start; if it's wrong, say so.
 3. **Look at the shape of that code, not only the fault.** Will it still make sense with this added: the right folder, a file with one job, one way of doing it? Look at what else is waiting in the list for the same place, and choose a shape that suits all of it. If it isn't ready, the reshaping is the first step of this issue, or an issue of its own that this one waits on if it's large.
 4. Write it to the standard below, in that same issue.

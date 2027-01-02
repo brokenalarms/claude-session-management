@@ -36,7 +36,7 @@ It can only do that if its session, and those it starts, don't stop to ask you f
 
 Even then, the desktop app can refuse to start a session on a turn you didn't begin. The master tells you what's ready, and any message from you lets it start.
 
-Anything else that uses the same tracker, such as an unattended ralph loop, is kept apart by assignee. These sessions only use `session-task` (a report, labelled `needs-spec` until it's written up) and `session-loop` (its spec is finished and it's ready to build), and leave every other issue alone. To pass on what's left when you've finished with them, tell the master to hand over and name the assignee it goes to. Every open session finishes first. The master closes any issue that's no longer needed, passes on the rest, and tells you which reports stayed behind.
+Anything else that uses the same tracker, such as an unattended ralph loop, is kept apart by assignee. These sessions only use `session-task` (a report, labelled `not-ready` until it's written up) and `session-loop` (its spec is finished and it's ready to build), and leave every other issue alone. To pass on what's left when you've finished with them, tell the master to hand over and name the assignee it goes to. Every open session finishes first. The master closes any issue that's no longer needed, passes on the rest, and tells you which reports stayed behind.
 
 ## Which model does the work
 

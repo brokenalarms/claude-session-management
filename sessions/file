@@ -8,4 +8,4 @@ usage() { echo "Usage: sessions/file \"<title>\" <priority, 0 to 4>, with the wo
 [[ $# -eq 2 && -n "$1" && "$2" =~ ^[0-4]$ && ! -t 0 ]] || usage
 words=$(cat)
 [[ -n "$words" ]] || usage
-printf '%s\n' "$words" | bd create --title "$1" -a session-task -l needs-spec -p "$2" --body-file - --silent
+printf '%s\n' "$words" | bd create --title "$1" -a session-task -l not-ready -p "$2" --body-file - --silent

@@ -71,10 +71,10 @@ id=$(sessions/file "It's lost" 1 <<<"$words"); ok "a build session files one fro
 cd "$tmp/plain" || exit 1
 shown=$(bd show "$id" --json 2>&1)
 yes "it's in the project's own list, for triage" '"assignee": "session-task"' "$shown"
-yes "labelled as not written up" '"needs-spec"' "$shown"
+yes "labelled as not written up" '"not-ready"' "$shown"
 yes "at the priority given" '"priority": 1' "$shown"
 grep -qF -- "$(sed 's/"/\\"/g' <<<"$words")" <<<"$shown"; ok "with the words as they were said" $?
-drawing=$(bd create "A drawing" -a session-task -l design --silent)
+drawing=$(bd create "A drawing" -a session-task -l not-ready,design --silent)
 listed=$(bd ready --assignee session-task --sort hybrid --exclude-label needs-user,design)
 yes "triage's list has it" "$id" "$listed"
 no "and not the drawing" "$drawing" "$listed"
@@ -95,14 +95,14 @@ bd update "$id" -a session-loop --actor session-task >/dev/null
 bd update "$id" -a session-task --actor session-loop >/dev/null
 
 echo "== A report under the wrong assignee"
-skip=needs-spec,needs-user,design
+skip=not-ready
 bd update "$id" -a session-loop --actor session-task >/dev/null
 no "isn't in the queue" "$id" "$(bd ready --assignee session-loop --exclude-label $skip --sort hybrid)"
 no "or the handover's list" "$id" "$(bd list --assignee session-loop --exclude-label $skip --limit 0)"
-bd update "$id" --remove-label needs-spec --actor session-loop >/dev/null
+bd update "$id" --remove-label not-ready --actor session-loop >/dev/null
 yes "and is in both once it's written up: the queue" "$id" "$(bd ready --assignee session-loop --exclude-label $skip --sort hybrid)"
 yes "and the handover's list" "$id" "$(bd list --assignee session-loop --exclude-label $skip --limit 0)"
-bd update "$id" -a session-task --add-label needs-spec --actor session-loop >/dev/null
+bd update "$id" -a session-task --add-label not-ready --actor session-loop >/dev/null
 grep -rhE 'bd (ready|list) --assignee session-loop' "$kit/roles" "$kit/keep-going" | grep -oE 'bd ready --assignee session-loop( --exclude-label [a-z,-]+)?' | grep -qv -- "--exclude-label $skip"
 [[ $? -ne 0 ]]; ok "every queue command in the kit leaves them out" $?
 
@@ -120,7 +120,7 @@ stop "$tmp/plain" m-1 false >/dev/null; ok "it may stop when nothing is released
 bd create "Not ours" -a someone-else --silent >/dev/null
 stop "$tmp/plain" m-1 false >/dev/null; ok "an issue under another assignee isn't the master's" $?
 for n in 1 2 3 4 5; do bd create "Issue $n" -a session-loop --silent >>"$tmp/ids"; done
-bd create "Mislabelled" -a session-loop -l needs-spec --silent >/dev/null
+bd create "Mislabelled" -a session-loop -l not-ready --silent >/dev/null
 bd create "Raised only" -a session-task --silent >/dev/null
 out=$(stop "$tmp/plain" m-1 false); [[ $? -eq 2 ]]; ok "it's sent back while places are free" $?
 yes "and told what's there" '5 released and ready, 0 of 4 build places working, 0 blocked' "$out"
