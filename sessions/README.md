@@ -50,7 +50,7 @@ Two lists in the repository hold what the project already has: `docs/architectur
 
 ## Simulators (iOS only)
 
-There are seven, made once and lent to one build session at a time. Four stay on; the others are for sessions started in place of blocked ones. Approve all seven when they're made, so nothing asks while you're away. When work is merged its app is deleted and the simulator, still running, goes to the next session. A session asks for access to its simulator before anything else, so any permission is asked for at the start. The permission mode doesn't cover this one: only **Always allow** does.
+There are seven, made once and lent to one build session at a time. While one is lent, it's named after the issue it's for, such as "abc-1f2 · Move groups (My App 2)". Four stay on; the others are for sessions started in place of blocked ones. Approve all seven when they're made, so nothing asks while you're away. When work is merged its app is deleted and the simulator, still running, goes to the next session. A session asks for access to its simulator before anything else, so any permission is asked for at the start. The permission mode doesn't cover this one: only **Always allow** does.
 
 The first time Claude asks to use each one, choose **Always allow**: that covers every later session. **Allow** covers only the session that asked.
 
