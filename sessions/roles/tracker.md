@@ -4,15 +4,13 @@ Only the master and triage sessions are given this. The others can file somethin
 
 Beads (`bd`) is the one list of what's open.
 
-- **The assignee says whether an issue can be built.** `session-task` means raised but not written up: nobody builds it, whatever its priority. `session-loop` means released: ready to build.
-- **Keep the assignee right on every issue: it's what separates this work from anything else that uses the tracker,** such as an unattended loop like ralph, which builds and merges whatever is under its own name. These sessions' issues are only ever under those two names. One under any other belongs to someone else: don't start, change, close or count it, and leave it out when a list shows it. Never put one of ours under another name except to hand over.
-- **Handing over is one step, at the end, and only when I ask and name who it goes to.** Saying the rest will be done elsewhere later isn't asking. First let every open session finish, merged and closed. Then check every released issue, because whoever takes it can't ask. All of this has to be in it:
+- **The assignee says whether an issue can be built.** `session-task` is a report: what someone raised, kept here so it can't be lost. Nobody builds it, whatever its priority. `session-loop` is an issue ready to build, and a report becomes one only when its whole spec is in it, because whoever builds it can't ask:
   - its text says what's wanted now, with nothing left undecided and no notes beside it
   - a numbered done list, and its model
   - what it waits on, set as a dependency
   - the path and merge commit of any agreed drawing
-
-  Take one that falls short back to `session-task`, and one that needs me or a check by hand, or that waits on one staying behind. Move all the rest to the assignee I named, in one go, and check that none is left under `session-loop`. Tell me what moved, and what stayed behind and what each lacks.
+- **Keep the assignee right on every issue: it's what separates this work from anything else that uses the tracker,** such as an unattended loop like ralph, which builds and merges whatever is under its own name. These sessions' issues are only ever under those two names. One under any other belongs to someone else: don't start, change, close or count it, and leave it out when a list shows it. Never put one of ours under another name except to hand over.
+- **Handing over is one step, at the end, and only when I ask and name who it goes to.** Saying the rest will be done elsewhere later isn't asking. First let every open session finish, merged and closed. Each released issue already has its whole spec, so don't check them again: only close any that something merged since has already done, naming it. Move all the rest to the assignee I named, in one go, and check that none is left under `session-loop`. Tell me what moved, what you closed, and which reports stay behind.
 - Change an issue as its holder: `--actor session-task` or `--actor session-loop`.
 - The label `needs-user` means it waits on my answer, and `design` that it's a drawing to agree with me. Neither is triage's to write up.
 - **A question for me is written in its issue, with when I was asked.** Look there before asking: a summary of your conversation can make an old question look new. Once asked, it's listed in reports as waiting, and not put to me again.

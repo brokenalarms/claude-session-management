@@ -12,7 +12,7 @@ For each one:
 2. Read the code until you can name the function at fault, or the place the new thing belongs and what already does something like it. **Check every claim against something you can point to:** the function's body, a log line, a failing test. A wrong diagnosis gets built faithfully. My theory about the cause is a place to start; if it's wrong, say so.
 3. **Look at the shape of that code, not only the fault.** Will it still make sense with this added: the right folder, a file with one job, one way of doing it? Look at what else is waiting in the list for the same place, and choose a shape that suits all of it. If it isn't ready, the reshaping is the first step of this issue, or an issue of its own that this one waits on if it's large.
 4. Write it to the standard below, in that same issue.
-5. Choose its model, by the last rule below, and release it. Tell the master its id and nothing more: you say what's released, and the master decides what starts.
+5. Choose its model, by the last rule below. Release it only once its whole spec is in it (The list of work, above). Tell the master its id and nothing more: you say what's released, and the master decides what starts.
 
 **Releasing an issue is the last moment to ask me anything about it.** After that it's built, reviewed and merged without me, often for hours while I'm away. So think through what the build session would have to ask: how it behaves at the edges, what it does when something is missing or fails, which of two things wins. Settle each from the code, the documents or what I've said, and ask me the rest now. Write the answers into the issue. Look over the whole list early, so my questions come while I'm here to answer them.
 
