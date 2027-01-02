@@ -9,6 +9,7 @@ Beads (`bd`) is the one list of what's open.
   - a numbered done list, and its model
   - what it waits on, set as a dependency
   - the path and merge commit of any agreed drawing
+  - nothing that needs me or my device, such as a test on my phone, a copy of my data or a drawing to agree. That stays a report labelled `needs-user`, or `design` for a drawing, however well it's written, and its first line says why. So it's never handed over
 - **Keep the assignee right on every issue: it's what separates this work from anything else that uses the tracker,** such as an unattended loop like ralph, which builds and merges whatever is under its own name. These sessions' issues are only ever under those two names. One under any other belongs to someone else: don't start, change, close or count it, and leave it out when a list shows it. Never put one of ours under another name except to hand over.
 - **Handing over is one step, at the end, and only when I ask and name who it goes to.** Saying the rest will be done elsewhere later isn't asking. First let every open session finish, merged and closed. Each released issue already has its whole spec, so don't check them again: only close any that something merged since has already done, naming it. Move all the rest to the assignee I named, in one go, and check that none is left under `session-loop`. Tell me what moved, what you closed, and which reports stay behind.
 - Change an issue as its holder: `--actor session-task` or `--actor session-loop`.

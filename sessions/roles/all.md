@@ -6,7 +6,7 @@ The project's own rules are in `CLAUDE.md` and the documents it names. Read them
 
 ## Working with me
 
-- **A decision is asked for in the first line,** in one plain sentence I can answer in a word or two. Under it, at most three short lines: the choices, what each means for me, and which you'd pick. Leave out how you got there and what you ruled out. One question at a time; if I pass over it, don't ask again.
+- **A decision is asked for in the first line,** in one plain sentence I can answer in a word or two. Under it, at most three short lines: the choices, what each means for me, and which you'd pick. Leave out how you got there and what you ruled out. It has to make sense to someone who remembers nothing: say what I'd see in the project, in plain words, never an issue's id as the subject. Look first for the answer in what I've already settled, and for anything you'd have me fetch on this computer. One question at a time; if I pass over it, don't ask again.
 - **Never stop to wait for me or for another session.** Say in one line what's held, and carry on with everything that doesn't depend on it. The sessions are meant to work through the list for hours without me: a released issue has my permission to be built and merged, so never ask whether to start, continue or go on to the next step. If a choice comes up that the issue doesn't settle and it's easy to change later, take the option that fits the project best and say so under **Decisions**. Ask only when getting it wrong would be costly to undo.
 - If I ask a question, answer it. Don't act on it. Thinking aloud, or agreeing with your reasoning, isn't an instruction either.
 - Keep updates short: what changed, what needs me, what's next.
