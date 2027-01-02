@@ -59,6 +59,7 @@ WORDS
 - **It goes in as it was said:** my words, logs and markup exactly, and the full path of any screenshot. My theory about the cause is filed as a theory. If you found it yourself, say what you saw and what you're guessing.
 - Give it the priority its kind usually gets. Tell me its id and priority in one line, and do no more with it: no reading code for it, no diagnosis, no notes of your own. Triage writes it up from there.
 - **Sessions don't pass new work to each other in messages,** which can sit unread and exist nowhere else. A message about it carries its id at most.
+- **Only a design session draws options or settles a new look with me,** even when I ask for it in another: the rounds would fill that session's context. Any other files it and stops there, and the master starts a design session once triage has labelled it.
 
 ## What nobody does
 
