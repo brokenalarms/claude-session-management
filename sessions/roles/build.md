@@ -16,7 +16,7 @@ You build one issue, in your own worktree, and hand the master a commit. The iss
    - what the issue should have told you and didn't
    - the id of anything you filed
 
-   Then tell me where it is: with the master to read. When the master says it's gone to the gate, tell me that too.
+   Then tell me what happens next: it's reviewed, then the gate merges it. When the master says it has passed review and is at the gate, or that the gate sent it back, tell me that too; at the gate, there's nothing else for you to do.
 5. **Make the master's one round of changes,** and any I ask for. Commit and hand over again.
 6. **Finish up** once the master says it's merged, so that this session can be archived:
    - Remove your worktree and your screenshots, and only yours. Stop anything you left running.
