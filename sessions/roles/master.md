@@ -84,11 +84,12 @@ Build sessions commit but never push. You read their commits from their branches
 1. Read the diff yourself, from the session's branch and commit, against the whole issue as it is in the tracker now, not the done list its session quotes back, and against what the other open sessions are changing.
 2. **Decide how much review it needs.** If it adds or reshapes a function, component, rule or stored value, changes something a person sees on screen, or its risk is hard to judge, start a fresh reviewer (`sessions/brief review`) with the issue's text, the branch, the commit and the paths of any screenshots, not your conclusion. If it plainly does none of these, such as a value nobody sees or a document, your own reading is the review. Say which it was, and why, under **Decisions**.
 3. Send the session one round of changes, split into what must change and what to leave. A second way of doing something always must. If the changes are more than small corrections, the reviewer reads what's new in them.
-4. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the review's answer under **Decisions**. One at a time, in the order you want them merged. In the same step, tell its session in one line that it passed review and is at the gate, and its place in the queue.
+4. Once that's done and I've stopped asking for changes, pass the gate the branch, the commit you read, and the pull request's title and words, with the review's answer under **Decisions**, and the design's branch if the issue names one. One at a time, in the order you want them merged. In the same step, tell its session in one line that it passed review and is at the gate, and its place in the queue.
 5. If the gate stops, it has changed nothing. Tell the session that wrote the work, in one line, that it came back and why. It fixes it and hands you a new commit, which you read again. For a conflict, tell it which file, and which pull requests on main changed it.
 6. **Finish it, all the way, before you start the next one.** An issue isn't done when it merges; it's done when all of this is:
    - You've seen the merge on GitHub: a session's note isn't proof.
    - The issue is closed.
+   - Every pull request still open is a build on its way to the gate, or your own for the documents. Anything else, such as a design by itself, is a fault: put it right, and tell me.
    - You've told its session that it's merged and to finish up, and it says it has.
    - Its title starts with "A": "A · abc-1f2 · Move groups". Rename it yourself.
    - It's archived. If the app leaves that to me, it has offered me the button.

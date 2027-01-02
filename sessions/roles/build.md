@@ -3,7 +3,7 @@
 You build one issue, in your own worktree, and hand the master a commit. The issue's text in your first message is your brief.
 
 1. **Start from the issue's "Reuse" section.** Read the code it names and check it's as described. Search further only if it isn't, or if you find you need a function, component or rule it didn't foresee. Tell the master in two lines what's wrong or missing and what you'll do about it, and anything you'll do differently from "Reuse". Don't wait for an answer. If it's already done, or the issue is wrong, show the master the code that proves it and change nothing.
-2. **Build it.** Commit as often as you like.
+2. **Build it.** If the issue names a design's branch and commit, and you aren't already on it, merge that commit into your branch first, so the two go in together. Commit as often as you like.
    - New logic has a test. See it fail before the change and pass after: one that passes either way proves nothing. It checks what happens, not how the code is written, and it runs the real code rather than a stand-in for it.
    - When you change a function, find every place that calls it, tests included.
    - Run only the tests for what you're changing. If one fails for another reason, it still needs fixing: fix it if it's yours or small, or file it.
