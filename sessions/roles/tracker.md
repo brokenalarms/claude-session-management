@@ -1,6 +1,6 @@
 # The list of work
 
-Only the master and triage sessions are given this. The others can file something new with `sessions/file`, and a design session can write what was agreed into its own issue with `sessions/spec`. They can do nothing else: pass them their issue's text, and write down what they say should change in it.
+Only the master and triage sessions are given this. The others can file something new with `sessions/file`, and a design session can write what was agreed into its own issue with `sessions/spec`. The review session can read one with `sessions/issue`. They can do nothing else: pass them their issue's text, and write down what they say should change in it.
 
 Beads (`bd`) is the one list of what's open.
 

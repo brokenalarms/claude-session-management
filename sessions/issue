@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Prints an issue as it is now, and changes nothing. For the review session, which isn't given the
+# tracker. `bd show` drops the marks around code, so this prints the text as it was written.
+#   sessions/issue <issue id>
+set -euo pipefail
+[[ $# -eq 1 && -n "$1" ]] || { echo "Usage: sessions/issue <issue id>" >&2; exit 2; }
+found=$(bd show "$1" --json --readonly)
+printf '%s' "$found" | python3 -c '
+import json, sys
+issue = json.load(sys.stdin)[0]
+print(issue["id"] + ": " + issue["title"])
+print("Model: " + (issue.get("metadata") or {}).get("model", "none named"))
+for heading, field in (("", "description"), ("Done when", "acceptance_criteria"), ("Notes", "notes")):
+    if issue.get(field):
+        print("\n" + (heading + "\n\n" if heading else "") + issue[field].strip())'

@@ -32,7 +32,7 @@ git add -A; git commit -qm setup
 yes "with nothing on main, brief uses the checkout and says so" "from this checkout" "$(sessions/brief master)"
 git clone -q --bare . "$tmp/plain.git"; git remote add origin "$tmp/plain.git"; git fetch -q origin
 git worktree add -q -b work "$tmp/plain-work"
-for role in master triage design build review gate audit; do
+for role in master triage design build review reader gate audit; do
     cd "$tmp/plain-work" || exit 1
     case $role in master | triage) cd "$tmp/plain" || exit 1 ;; esac
     out=$(sessions/brief $role 2>&1); ok "$role: brief prints" $?
@@ -99,6 +99,14 @@ bd close "$drawing" --actor session-loop --reason built >/dev/null
 bd update "$id" -a session-loop --actor session-task >/dev/null
 ! sessions/spec "$id" "$tmp/text" "$tmp/done" >/dev/null 2>&1; ok "a released one is refused" $?
 bd update "$id" -a session-task --actor session-loop >/dev/null
+
+echo "== Reading an issue for review"
+bd update "$id" --set-metadata model=opus --actor session-task >/dev/null
+out=$(cd "$tmp/plain-work" && sessions/issue "$id"); ok "it prints from a worktree" $?
+grep -qxF "$words" <<<"$out"; ok "with the text as it was written" $?
+yes "the done list" "^2\. It's two$" "$out"
+yes "and the model" '^Model: opus$' "$out"
+! sessions/issue no-such-issue >/dev/null 2>&1; ok "one that doesn't exist fails" $?
 
 echo "== A report under the wrong assignee"
 skip=not-ready
